@@ -575,6 +575,13 @@ export const paymentsApi = {
   claimFreePack: (packId) => jreq('/api/payments/free-claim', { method: 'POST', body: JSON.stringify({ pack_id: packId }) }),
 };
 
+// PromptParfait / PromptPerfect — prompt engineering before the council.
+export const promptPerfectApi = {
+  config: () => jreq('/api/prompt-perfect/config'),
+  improve: (body, signal) => jreq('/api/prompt-perfect/improve', { method: 'POST', body: JSON.stringify(body), signal }),
+  defaultThemes: () => jreq('/api/prompt-perfect/default-themes'),
+};
+
 export const adminApi = {
   getModels: () => jreq('/api/admin/models'),
   addModel: (modelId) => jreq('/api/admin/models', { method: 'POST', body: JSON.stringify({ model_id: modelId }) }),

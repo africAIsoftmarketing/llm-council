@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppHeader from '../components/AppHeader';
-import { adminApi } from '../api';
+import { adminApi, promptPerfectApi } from '../api';
 import './Admin.css';
 
 function useToast() {
@@ -425,6 +425,141 @@ function OpenRouterTab({ showToast }) {
   );
 }
 
+/* ===================== PromptParfait tab ===================== */
+const PP_DEFAULTS = {
+  enabled: true, model: 'openrouter/free', fallback_models: [], rate_limit_per_hour: 10,
+  max_input_chars: 6000, timeout_seconds: 60, deny_data_collection: false, themes_override: null,
+};
+
+function PromptPerfectTab({ showToast }) {
+  const [cfg, setCfg] = useState(PP_DEFAULTS);
+  const [fallbacks, setFallbacks] = useState('');
+  const [themesText, setThemesText] = useState('');
+  const [usingDefaults, setUsingDefaults] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    try {
+      const [all, defs] = await Promise.all([adminApi.getSettings(), promptPerfectApi.defaultThemes()]);
+      const c = { ...PP_DEFAULTS, ...(all.prompt_perfect || {}) };
+      setCfg(c);
+      setFallbacks((c.fallback_models || []).join(', '));
+      setUsingDefaults(!c.themes_override);
+      setThemesText(JSON.stringify(c.themes_override || defs.themes, null, 2));
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  // Load once: showToast changes identity on every toast, which would otherwise
+  // reload the tab and wipe the admin's unsaved theme edits.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
+
+  const save = async (themesOverride) => {
+    try {
+      const saved = await adminApi.updateSetting('prompt_perfect', {
+        ...cfg,
+        fallback_models: fallbacks.split(',').map((x) => x.trim()).filter(Boolean),
+        themes_override: themesOverride,
+      });
+      const v = saved.value;
+      setCfg(v);
+      setFallbacks((v.fallback_models || []).join(', '));
+      setUsingDefaults(!v.themes_override);
+      if (v.themes_override) setThemesText(JSON.stringify(v.themes_override, null, 2));
+      showToast('PromptParfait enregistré', 'success');
+      return true;
+    } catch (err) { showToast(err.message, 'error'); return false; }
+  };
+
+  const saveSettings = () => save(cfg.themes_override || null);
+
+  const saveThemes = () => {
+    let parsed;
+    try { parsed = JSON.parse(themesText); } catch { showToast('JSON des thèmes invalide', 'error'); return; }
+    if (!Array.isArray(parsed) || parsed.length === 0) { showToast('La liste de thèmes doit être un tableau non vide', 'error'); return; }
+    save(parsed);
+  };
+
+  const resetThemes = async () => {
+    if (await save(null)) load();
+  };
+
+  if (loading) return <div className="tab-content">Chargement…</div>;
+
+  return (
+    <div className="tab-content" data-testid="admin-pp-tab">
+      <h2>PromptParfait</h2>
+      <p className="free-pack-help">
+        Bouton ✨ dans la zone de saisie : un modèle OpenRouter réécrit la requête de l'utilisateur en prompt
+        optimisé pour le conseil (réponses indépendantes → classement anonyme → synthèse du président).
+        L'utilisateur corrige le résultat puis l'envoie au conseil normalement (crédits habituels).
+        PromptParfait lui-même ne consomme pas de crédits.
+      </p>
+
+      <div className="cost-row free-pack-row">
+        <label className="free-pack-toggle">
+          <input type="checkbox" checked={!!cfg.enabled}
+            onChange={(e) => setCfg({ ...cfg, enabled: e.target.checked })} data-testid="pp-admin-enabled" />
+          Activer PromptParfait
+        </label>
+        <label>Modèle OpenRouter
+          <input value={cfg.model} onChange={(e) => setCfg({ ...cfg, model: e.target.value })}
+            style={{ width: 230 }} data-testid="pp-admin-model" />
+        </label>
+        <label>Modèles de secours (gratuits, séparés par des virgules)
+          <input value={fallbacks} onChange={(e) => setFallbacks(e.target.value)}
+            placeholder="ex. qwen/qwen3.8-27b:free" style={{ width: 300 }} data-testid="pp-admin-fallbacks" />
+        </label>
+      </div>
+      <div className="cost-row free-pack-row">
+        <label>Améliorations par utilisateur et par heure
+          <input type="number" min="0" value={cfg.rate_limit_per_hour}
+            onChange={(e) => setCfg({ ...cfg, rate_limit_per_hour: e.target.value })} data-testid="pp-admin-limit" />
+        </label>
+        <label>Longueur max. de la requête (caractères)
+          <input type="number" min="200" value={cfg.max_input_chars}
+            onChange={(e) => setCfg({ ...cfg, max_input_chars: e.target.value })} />
+        </label>
+        <label>Délai max. (secondes)
+          <input type="number" min="10" value={cfg.timeout_seconds}
+            onChange={(e) => setCfg({ ...cfg, timeout_seconds: e.target.value })} />
+        </label>
+        <label className="free-pack-toggle">
+          <input type="checkbox" checked={!!cfg.deny_data_collection}
+            onChange={(e) => setCfg({ ...cfg, deny_data_collection: e.target.checked })} data-testid="pp-admin-deny" />
+          Refuser les fournisseurs qui conservent ou entraînent sur les données
+        </label>
+      </div>
+      <p className="free-pack-help">
+        Confidentialité : beaucoup de modèles gratuits conservent les requêtes ou s'en servent pour l'entraînement.
+        La case ci-dessus les exclut (data_collection = deny), mais réduit le choix de modèles : si aucun ne
+        correspond, l'utilisateur verra « aucun modèle disponible ». Sans la case, la fenêtre avertit
+        l'utilisateur de ne pas y mettre de données confidentielles. Limite OpenRouter des modèles gratuits :
+        20 requêtes/minute pour tout le compte (l'application en garde 15 par minute pour tous les utilisateurs).
+      </p>
+      <button className="save-btn" onClick={saveSettings} data-testid="pp-admin-save">Enregistrer les réglages</button>
+
+      <h3 style={{ marginTop: 32 }}>Thèmes {usingDefaults ? '(liste par défaut)' : '(liste personnalisée)'}</h3>
+      <p className="free-pack-help">
+        Chaque thème : id, emoji, group (general, science, tech, business, finance, society, creative, life),
+        label (fr, en) et guidance (consignes d'ingénierie de prompt, en anglais, invisibles pour l'utilisateur).
+      </p>
+      <textarea className="pp-admin-themes" value={themesText} onChange={(e) => setThemesText(e.target.value)}
+        rows={18} spellCheck={false} data-testid="pp-admin-themes" />
+      <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+        <button className="save-btn" onClick={saveThemes} data-testid="pp-admin-save-themes">Enregistrer les thèmes</button>
+        <button className="save-btn pp-admin-reset" onClick={resetThemes} data-testid="pp-admin-reset-themes">
+          Revenir aux thèmes par défaut
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ===================== Shell ===================== */
 export default function Admin() {
   const { t } = useTranslation();
@@ -435,6 +570,7 @@ export default function Admin() {
     { id: 'users', label: t('admin.tabs.users') },
     { id: 'pricing', label: t('admin.tabs.pricing') },
     { id: 'openrouter', label: t('admin.tabs.openrouter') },
+    { id: 'promptperfect', label: t('admin.tabs.promptPerfect') },
     { id: 'stats', label: t('admin.tabs.stats') },
   ];
   return (
@@ -455,6 +591,7 @@ export default function Admin() {
         {tab === 'users' && <UsersTab showToast={showToast} />}
         {tab === 'pricing' && <PricingTab showToast={showToast} />}
         {tab === 'openrouter' && <OpenRouterTab showToast={showToast} />}
+        {tab === 'promptperfect' && <PromptPerfectTab showToast={showToast} />}
         {tab === 'stats' && <StatsTab />}
       </main>
       {toast && <div className={`toast toast-${toast.type}`} data-testid="toast-notification">{toast.message}</div>}

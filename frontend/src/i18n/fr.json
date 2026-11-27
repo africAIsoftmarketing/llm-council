@@ -425,7 +425,8 @@
       "users": "Utilisateurs",
       "pricing": "Tarification",
       "openrouter": "OpenRouter",
-      "stats": "Statistiques"
+      "stats": "Statistiques",
+      "promptPerfect": "PromptParfait"
     },
     "or": {
       "heading": "OpenRouter — Clé et coûts",
@@ -452,6 +453,52 @@
       "colTokens": "Jetons",
       "noCost": "Aucun coût enregistré pour l’instant. Les coûts apparaissent après chaque débat du conseil.",
       "loadFailed": "Échec du chargement du statut OpenRouter"
+    }
+  },
+  "promptPerfect": {
+    "button": "PromptParfait",
+    "buttonTitle": "PromptParfait : optimiser ma requête pour le conseil",
+    "title": "PromptParfait",
+    "intro": "Choisissez le thème de votre requête : elle sera réécrite en prompt optimisé pour le conseil (réponses indépendantes, classement anonyme, synthèse du président). Vous pourrez la corriger avant l'envoi.",
+    "loadingThemes": "Chargement des thèmes…",
+    "chooseTheme": "Thème",
+    "searchTheme": "Rechercher un thème…",
+    "noTheme": "Aucun thème ne correspond.",
+    "details": "Précisions (facultatif)",
+    "detailsRequired": "Précisez le domaine",
+    "detailsPlaceholder": "Public visé, contraintes, format attendu, horizon de temps…",
+    "remaining_one": "{{count}} amélioration restante cette heure (sur {{max}})",
+    "remaining_other": "{{count}} améliorations restantes cette heure (sur {{max}})",
+    "privacy": "Traité par un modèle gratuit d'OpenRouter : n'y mettez pas de données confidentielles.",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "improve": "Optimiser — {{theme}}",
+    "working": "Optimisation pour le conseil…",
+    "workingSub": "Un modèle gratuit réécrit votre requête. Cela prend en général 5 à 30 secondes.",
+    "resultLabel": "Prompt optimisé pour le conseil — vous pouvez le modifier",
+    "chars": "{{count}} caractères",
+    "model": "Modèle : {{model}}",
+    "showOriginal": "Voir la requête d'origine",
+    "councilHint": "L'envoi au conseil suit le circuit habituel : estimation du coût, crédits, puis les 3 étapes.",
+    "changeTheme": "Changer de thème",
+    "regenerate": "Régénérer",
+    "useInInput": "Remplacer dans la saisie",
+    "sendToCouncil": "Envoyer au conseil",
+    "retry": "Réessayer",
+    "errors": {
+      "pp_user_limit": "Limite horaire atteinte. Réessayez dans environ {{minutes}} min.",
+      "pp_busy": "PromptParfait est très sollicité en ce moment. Réessayez dans 30 secondes.",
+      "pp_timeout": "Le modèle gratuit a mis trop de temps à répondre. Réessayez.",
+      "pp_upstream_rate_limited": "Le quota des modèles gratuits d'OpenRouter est atteint pour le moment. Réessayez plus tard.",
+      "pp_upstream_credits": "Le compte OpenRouter ne peut pas traiter la requête (crédits). Contactez l'administrateur.",
+      "pp_no_model": "Aucun modèle gratuit disponible avec les réglages de confidentialité actuels.",
+      "pp_not_configured": "La clé OpenRouter n'est pas configurée.",
+      "pp_too_long": "Requête trop longue pour PromptParfait (maximum {{max}} caractères).",
+      "pp_disabled": "PromptParfait est désactivé par l'administrateur.",
+      "pp_empty_prompt": "Écrivez d'abord votre requête.",
+      "pp_empty_response": "Le modèle n'a pas renvoyé de prompt exploitable. Réessayez.",
+      "pp_upstream_error": "Erreur du service OpenRouter. Réessayez.",
+      "generic": "PromptParfait n'a pas pu optimiser la requête. Réessayez."
     }
   }
 }

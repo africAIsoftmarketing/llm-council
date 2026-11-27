@@ -7,6 +7,8 @@ import Stage3 from './Stage3';
 import DocumentPanel from './DocumentPanel';
 import CouncilProgress from './CouncilProgress';
 import HowItWorks from './HowItWorks';
+import PromptPerfectModal from './PromptPerfectModal';
+import { promptPerfectApi } from '../api';
 import productLogo from '../assets/logo-product.jpg';
 import './ChatInterface.css';
 
@@ -28,7 +30,34 @@ export default function ChatInterface({
   const [isDragging, setIsDragging] = useState(false);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const inputRef = useRef(null);
+  const [ppEnabled, setPpEnabled] = useState(false);
+  const [ppOpen, setPpOpen] = useState(false);
   const { t } = useTranslation();
+
+  // PromptParfait: show the button only when the backend has it enabled.
+  useEffect(() => {
+    let alive = true;
+    promptPerfectApi.config()
+      .then((c) => { if (alive) setPpEnabled(!!c.enabled); })
+      .catch(() => { if (alive) setPpEnabled(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const ppUse = (text) => {
+    setInput(text);
+    setPpOpen(false);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const ppSend = (text) => {
+    setPpOpen(false);
+    if (text.trim() && !isLoading) {
+      // Same path as the Send button: cost preview, credits, council stages.
+      onSendMessage(text, includeDocuments);
+      setInput('');
+    }
+  };
 
   const activeDocuments = documents?.filter(d => d.is_active) || [];
 
@@ -327,7 +356,22 @@ export default function ChatInterface({
                   <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
               </button>
+              {ppEnabled && (
+                <button
+                  type="button"
+                  className="pp-trigger"
+                  onClick={() => setPpOpen(true)}
+                  disabled={!input.trim() || isLoading}
+                  title={t('promptPerfect.buttonTitle')}
+                  aria-label={t('promptPerfect.buttonTitle')}
+                  data-testid="btn-prompt-perfect"
+                >
+                  <span className="pp-trigger-icon" aria-hidden="true">✨</span>
+                  <span className="pp-trigger-text">{t('promptPerfect.button')}</span>
+                </button>
+              )}
               <textarea
+                ref={inputRef}
                 className="message-input"
                 placeholder={t('chat.placeholder')}
                 value={input}
@@ -347,6 +391,15 @@ export default function ChatInterface({
               </button>
             </div>
           </form>
+
+          {ppOpen && (
+            <PromptPerfectModal
+              initialPrompt={input}
+              onClose={() => setPpOpen(false)}
+              onUse={ppUse}
+              onSend={ppSend}
+            />
+          )}
 
           <input
             type="file"

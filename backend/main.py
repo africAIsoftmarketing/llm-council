@@ -66,6 +66,7 @@ try:
     from .payments import router as payments_router
     from .admin import router as admin_router
     from .admin import _openrouter_model_ids
+    from .promptperfect import router as prompt_perfect_router
     from .db import SessionLocal, debit_user, credit_user
 except ImportError:
     import db as _db
@@ -74,6 +75,7 @@ except ImportError:
     from payments import router as payments_router
     from admin import router as admin_router
     from admin import _openrouter_model_ids
+    from promptperfect import router as prompt_perfect_router
     from db import SessionLocal, debit_user, credit_user
 
 try:
@@ -307,6 +309,7 @@ async def startup_event():
 app.include_router(auth_router)
 app.include_router(payments_router)
 app.include_router(admin_router)
+app.include_router(prompt_perfect_router)  # PromptParfait (prompt engineering before the council)
 
 
 # ===== Request/Response Models =====

@@ -37,6 +37,19 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     # take the chosen pack for free (no PayPal) until they have received
     # `max_credits` free credits in total; PayPal is then required again.
     "free_discovery": {"enabled": False, "pack_id": "decouverte", "max_credits": 40},
+    # PromptParfait / PromptPerfect (Administration → PromptParfait). Rewrites the
+    # user's request for the council with a free OpenRouter model. Themes: None
+    # means the catalogue in promptperfect_themes.py.
+    "prompt_perfect": {
+        "enabled": True,
+        "model": "openrouter/free",
+        "fallback_models": [],
+        "rate_limit_per_hour": 10,
+        "max_input_chars": 6000,
+        "timeout_seconds": 60,
+        "deny_data_collection": False,
+        "themes_override": None,
+    },
 }
 
 

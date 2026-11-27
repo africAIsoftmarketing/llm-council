@@ -425,7 +425,8 @@
       "users": "Users",
       "pricing": "Pricing",
       "openrouter": "OpenRouter",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "promptPerfect": "PromptPerfect"
     },
     "or": {
       "heading": "OpenRouter — Key & costs",
@@ -452,6 +453,52 @@
       "colTokens": "Tokens",
       "noCost": "No cost recorded yet. Costs appear after each council debate.",
       "loadFailed": "Failed to load OpenRouter status"
+    }
+  },
+  "promptPerfect": {
+    "button": "PromptPerfect",
+    "buttonTitle": "PromptPerfect: optimise my request for the council",
+    "title": "PromptPerfect",
+    "intro": "Pick the theme of your request: it will be rewritten as a prompt optimised for the council (independent answers, anonymous ranking, chairman synthesis). You can edit it before sending.",
+    "loadingThemes": "Loading themes…",
+    "chooseTheme": "Theme",
+    "searchTheme": "Search a theme…",
+    "noTheme": "No matching theme.",
+    "details": "Details (optional)",
+    "detailsRequired": "Specify the domain",
+    "detailsPlaceholder": "Audience, constraints, expected format, time horizon…",
+    "remaining_one": "{{count}} improvement left this hour (of {{max}})",
+    "remaining_other": "{{count}} improvements left this hour (of {{max}})",
+    "privacy": "Processed by a free OpenRouter model: do not include confidential data.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "improve": "Optimise — {{theme}}",
+    "working": "Optimising for the council…",
+    "workingSub": "A free model is rewriting your request. This usually takes 5 to 30 seconds.",
+    "resultLabel": "Prompt optimised for the council — you can edit it",
+    "chars": "{{count}} characters",
+    "model": "Model: {{model}}",
+    "showOriginal": "Show the original request",
+    "councilHint": "Sending to the council follows the usual flow: cost estimate, credits, then the 3 stages.",
+    "changeTheme": "Change theme",
+    "regenerate": "Regenerate",
+    "useInInput": "Put in the input box",
+    "sendToCouncil": "Send to the council",
+    "retry": "Try again",
+    "errors": {
+      "pp_user_limit": "Hourly limit reached. Try again in about {{minutes}} min.",
+      "pp_busy": "PromptPerfect is very busy right now. Try again in 30 seconds.",
+      "pp_timeout": "The free model took too long to answer. Try again.",
+      "pp_upstream_rate_limited": "OpenRouter's free-model quota is reached for now. Try again later.",
+      "pp_upstream_credits": "The OpenRouter account cannot process the request (credits). Contact the administrator.",
+      "pp_no_model": "No free model is available with the current privacy settings.",
+      "pp_not_configured": "The OpenRouter key is not configured.",
+      "pp_too_long": "Request too long for PromptPerfect (maximum {{max}} characters).",
+      "pp_disabled": "PromptPerfect has been disabled by the administrator.",
+      "pp_empty_prompt": "Write your request first.",
+      "pp_empty_response": "The model did not return a usable prompt. Try again.",
+      "pp_upstream_error": "OpenRouter service error. Try again.",
+      "generic": "PromptPerfect could not optimise the request. Try again."
     }
   }
 }
