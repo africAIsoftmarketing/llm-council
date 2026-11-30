@@ -1132,7 +1132,9 @@ if FRONTEND_PATH and FRONTEND_PATH.exists():
         app.mount("/assets", StaticFiles(directory=str(assets_path)), name="assets")
     
     # Serve index.html for the root and any non-API routes (SPA routing)
-    @app.get("/", response_class=HTMLResponse)
+    # GET and HEAD: link-preview crawlers (LinkedIn, Slack, some SEO tools)
+    # probe with HEAD first and drop the preview on a 405.
+    @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
     async def serve_frontend_root():
         """Serve the frontend application."""
         index_path = FRONTEND_PATH / "index.html"
@@ -1141,7 +1143,7 @@ if FRONTEND_PATH and FRONTEND_PATH.exists():
         return HTMLResponse(content="<h1>LLM Council API</h1><p>Frontend not found. API is running at /api/</p>")
     
     # Catch-all for SPA routing - serve index.html for non-API routes
-    @app.get("/{full_path:path}")
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
     async def serve_frontend_spa(full_path: str):
         """Serve frontend for SPA routing."""
         # Don't serve index.html for API routes

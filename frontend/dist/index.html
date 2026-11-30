@@ -1,15 +1,95 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AI Delphi Council — an AI multi-model deliberation platform that routes your questions to several large language models, then ranks and synthesizes the best answer." />
-    <title>AI Delphi Council</title>
-    <script type="module" crossorigin src="/assets/index-BBy2o7XH.js"></script>
+
+    <!-- ===== SEO ===== -->
+    <title>AI Delphi Council — Un conseil d'IA pour des décisions plus sûres</title>
+    <meta name="description" content="Posez votre question à un conseil d'IA (GPT, Claude, Gemini, Grok) : réponses indépendantes, classement à l'aveugle, synthèse argumentée par un président." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://aidelphicouncil.app/" />
+    <meta name="theme-color" content="#0C1A3A" />
+    <meta name="application-name" content="AI Delphi Council" />
+
+    <!-- ===== Icons ===== -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- ===== Link preview: Open Graph (Facebook, LinkedIn, WhatsApp, Messenger, Slack…) ===== -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI Delphi Council" />
+    <meta property="og:url" content="https://aidelphicouncil.app/" />
+    <meta property="og:title" content="AI Delphi Council — Une IA peut se tromper. Un conseil d'IA se corrige." />
+    <meta property="og:description" content="Plusieurs IA de pointe répondent, se critiquent à l'aveugle, puis un président livre la meilleure synthèse. En français et en anglais." />
+    <meta property="og:image" content="https://aidelphicouncil.app/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://aidelphicouncil.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI Delphi Council : GPT, Claude, Gemini et Grok reliés à un président qui synthétise leurs réponses." />
+    <meta property="og:locale" content="fr_CA" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_CA" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- ===== Link preview: X / Twitter ===== -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Delphi Council — Une IA peut se tromper. Un conseil d'IA se corrige." />
+    <meta name="twitter:description" content="Plusieurs IA de pointe répondent, se critiquent à l'aveugle, puis un président livre la meilleure synthèse." />
+    <meta name="twitter:image" content="https://aidelphicouncil.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="AI Delphi Council : GPT, Claude, Gemini et Grok reliés à un président qui synthétise leurs réponses." />
+
+    <!-- ===== Structured data (Google) ===== -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AI Delphi Council",
+      "url": "https://aidelphicouncil.app/",
+      "image": "https://aidelphicouncil.app/og-image.jpg",
+      "logo": "https://aidelphicouncil.app/icon-512.png",
+      "description": "Plateforme de délibération multi-IA : plusieurs grands modèles de langage répondent à votre question, s'évaluent de façon anonyme, puis un modèle président synthétise la meilleure réponse.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": ["fr", "en"],
+      "offers": {
+        "@type": "AggregateOffer",
+        "priceCurrency": "CAD",
+        "lowPrice": "5",
+        "highPrice": "40",
+        "offerCount": "3"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "AfricAIsoft",
+        "url": "https://africaisoft.africa/ai-delphi-council"
+      }
+    }
+    </script>
+
+    <!-- Canonical follows the public route (/legal…) once the page is open; crawlers that
+         don't run JavaScript keep the home-page canonical above. -->
+    <script>
+      (function () {
+        try {
+          var link = document.querySelector('link[rel="canonical"]');
+          if (link && location.hostname === 'aidelphicouncil.app') {
+            link.href = 'https://aidelphicouncil.app' + location.pathname;
+          }
+        } catch (e) { /* non-blocking */ }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-CsD7yRcU.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-D74nt0lv.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>AI Delphi Council</h1>
+      <p>Un conseil d'IA pour des décisions plus sûres : plusieurs IA de pointe répondent à votre question, s'évaluent à l'aveugle, puis un président synthétise la meilleure réponse. Activez JavaScript pour utiliser l'application.</p>
+    </noscript>
   </body>
 </html>

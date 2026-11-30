@@ -1,0 +1,8 @@
+# AI Delphi Council — https://aidelphicouncil.app
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /credits
+
+Sitemap: https://aidelphicouncil.app/sitemap.xml

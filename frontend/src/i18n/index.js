@@ -28,4 +28,15 @@ i18n
     },
   });
 
+// Keep <html lang> in step with the interface language (accessibility, SEO).
+const syncHtmlLang = (lng) => {
+  try {
+    if (typeof document !== 'undefined' && lng) {
+      document.documentElement.lang = lng.startsWith('fr') ? 'fr' : 'en';
+    }
+  } catch { /* non-blocking */ }
+};
+syncHtmlLang(i18n.resolvedLanguage || i18n.language);
+i18n.on('languageChanged', syncHtmlLang);
+
 export default i18n;
