@@ -1,4 +1,4 @@
-"""Google SSO (authlib) + JWT session cookie + auth dependencies.
+"""Google + Microsoft SSO (authlib) + JWT session cookie + auth dependencies.
 
 REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 """
@@ -12,7 +12,7 @@ import jwt
 from fastapi import APIRouter, Request, Response, HTTPException, Depends, Body
 from fastapi.responses import RedirectResponse
 from authlib.integrations.starlette_client import OAuth
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 try:
     from .db import SessionLocal, User
@@ -28,6 +28,19 @@ COOKIE_NAME = "council_session"
 
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+# Microsoft (Entra ID): work/school AND personal accounts (Outlook.com, Hotmail…)
+# when MICROSOFT_TENANT = "common" (default). The button appears only when both
+# MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET are set.
+MICROSOFT_CLIENT_ID = os.environ.get("MICROSOFT_CLIENT_ID", "")
+MICROSOFT_CLIENT_SECRET = os.environ.get("MICROSOFT_CLIENT_SECRET", "")
+MICROSOFT_TENANT = os.environ.get("MICROSOFT_TENANT", "common")
+MICROSOFT_METADATA_URL = os.environ.get(
+    "MICROSOFT_METADATA_URL",
+    f"https://login.microsoftonline.com/{MICROSOFT_TENANT}/v2.0/.well-known/openid-configuration",
+)
+MICROSOFT_GRAPH_ME_URL = os.environ.get("MICROSOFT_GRAPH_ME_URL", "https://graph.microsoft.com/v1.0/me")
+# Tenant id Microsoft uses for every personal Microsoft account (Outlook.com, Hotmail, Live).
+MSA_CONSUMER_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()}
 DEV_AUTH = os.environ.get("DEV_AUTH", "0") == "1"
 
@@ -39,6 +52,14 @@ if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
         client_secret=GOOGLE_CLIENT_SECRET,
         server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
         client_kwargs={"scope": "openid email profile"},
+    )
+if MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET:
+    oauth.register(
+        name="microsoft",
+        client_id=MICROSOFT_CLIENT_ID,
+        client_secret=MICROSOFT_CLIENT_SECRET,
+        server_metadata_url=MICROSOFT_METADATA_URL,
+        client_kwargs={"scope": "openid email profile User.Read"},
     )
 
 
@@ -94,6 +115,16 @@ async def _upsert_user(google_sub: str, email: str, name: Optional[str], avatar:
         return user
 
 
+def _microsoft_enabled() -> bool:
+    return bool(MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET)
+
+
+@router.get("/providers")
+async def providers():
+    """Which sign-in buttons the login page shows."""
+    return {"google": bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET), "microsoft": _microsoft_enabled()}
+
+
 @router.get("/login")
 async def login(request: Request):
     if not (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET):
@@ -115,6 +146,103 @@ async def auth_callback(request: Request):
         raise HTTPException(status_code=400, detail="No user info from Google")
     try:
         user = await _upsert_user(google_sub, email, userinfo.get("name"), userinfo.get("picture"))
+    except HTTPException:
+        return RedirectResponse(url="/login?error=account_disabled")
+    resp = RedirectResponse(url="/")
+    _set_session_cookie(resp, _make_jwt(user))
+    return resp
+
+
+# ===================== Microsoft =====================
+
+def _ms_issuer_ok(claims, value) -> bool:
+    """With the multi-tenant "common" endpoint the issuer embeds the user's tenant id."""
+    tid = claims.get("tid")
+    if not tid or not isinstance(value, str):
+        return False
+    if MICROSOFT_TENANT not in ("common", "organizations", "consumers") and tid != MICROSOFT_TENANT:
+        return False
+    base = MICROSOFT_METADATA_URL.split("/v2.0/")[0].rsplit("/", 1)[0]  # e.g. https://login.microsoftonline.com
+    return value == f"{base}/{tid}/v2.0"
+
+
+def _ms_email_verified(claims: dict) -> bool:
+    """Microsoft does not guarantee the email of work accounts. Trust it when the
+    account is a personal Microsoft account, or the tenant owns the email domain
+    (optional claim xms_edov, enabled in Entra → Token configuration)."""
+    if claims.get("tid") == MSA_CONSUMER_TENANT:
+        return True
+    edov = claims.get("xms_edov")
+    return edov is True or str(edov).lower() in ("1", "true")
+
+
+async def _upsert_microsoft_user(ms_sub: str, email: str, name: Optional[str]) -> User:
+    async with SessionLocal() as session:
+        user = await session.scalar(select(User).where(User.microsoft_sub == ms_sub))
+        if user is None:
+            # Same person already signed up with Google: link to that account.
+            user = await session.scalar(select(User).where(func.lower(User.email) == email.lower()))
+        is_admin_email = email.lower() in ADMIN_EMAILS
+        if user is None:
+            user = User(
+                microsoft_sub=ms_sub, email=email, display_name=name, avatar_url=None,
+                role="admin" if is_admin_email else "user", is_active=True, credits=0,
+            )
+            session.add(user)
+        else:
+            if not user.is_active:
+                raise HTTPException(status_code=403, detail="account_disabled")
+            user.microsoft_sub = ms_sub
+            user.display_name = user.display_name or name
+            if is_admin_email and user.role != "admin":
+                user.role = "admin"
+        user.last_login_at = datetime.now(timezone.utc)
+        await session.commit()
+        await session.refresh(user)
+        return user
+
+
+@router.get("/login/microsoft")
+async def login_microsoft(request: Request):
+    if not _microsoft_enabled():
+        raise HTTPException(status_code=503, detail="Microsoft OAuth non configuré (MICROSOFT_CLIENT_ID manquant)")
+    redirect_uri = _public_base_url(request) + "/api/auth/callback/microsoft"
+    return await oauth.microsoft.authorize_redirect(request, redirect_uri, prompt="select_account")
+
+
+@router.get("/callback/microsoft")
+async def auth_callback_microsoft(request: Request):
+    if not _microsoft_enabled():
+        return RedirectResponse(url="/login?error=oauth_failed")
+    if request.query_params.get("error"):
+        # User cancelled on Microsoft's page, or the tenant refused consent.
+        return RedirectResponse(url="/login?error=oauth_cancelled")
+    try:
+        token = await oauth.microsoft.authorize_access_token(
+            request, claims_options={"iss": {"essential": True, "validate": _ms_issuer_ok}},
+        )
+    except Exception as e:
+        print(f"[auth] Microsoft OAuth error: {e}")
+        return RedirectResponse(url="/login?error=oauth_failed")
+    claims = dict(token.get("userinfo") or {})
+    ms_sub = claims.get("sub")
+    # Lower-case like Google addresses, so both providers land on the same account.
+    email = (claims.get("email") or "").strip().lower()
+    if ms_sub and not email:
+        # Some accounts only expose their address through Microsoft Graph.
+        try:
+            resp = await oauth.microsoft.get(MICROSOFT_GRAPH_ME_URL, token=token)
+            me = resp.json() if resp.status_code == 200 else {}
+            email = (me.get("mail") or "").strip().lower()
+            claims.setdefault("name", me.get("displayName"))
+        except Exception as e:
+            print(f"[auth] Microsoft Graph /me failed: {e}")
+    if not ms_sub or not email:
+        return RedirectResponse(url="/login?error=no_email")
+    if not _ms_email_verified(claims):
+        return RedirectResponse(url="/login?error=email_unverified")
+    try:
+        user = await _upsert_microsoft_user(ms_sub, email, claims.get("name"))
     except HTTPException:
         return RedirectResponse(url="/login?error=account_disabled")
     resp = RedirectResponse(url="/")

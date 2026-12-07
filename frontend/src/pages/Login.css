@@ -93,3 +93,6 @@
 .login-page { display: flex; flex-direction: column; }
 .login-page .login-card { margin: auto; }
 .login-page .app-footer { margin-top: auto; }
+
+/* Microsoft sign-in: same shape as the Google button, stacked below it. */
+.microsoft-btn { margin-top: 12px; }

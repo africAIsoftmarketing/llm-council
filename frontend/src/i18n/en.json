@@ -178,12 +178,20 @@
   },
   "login": {
     "google": "Sign in with Google",
+    "microsoft": "Sign in with Microsoft",
     "devToggle": "Developer access (preview)",
     "devPlaceholder": "your@email.com",
     "connecting": "Connecting…",
     "enter": "Enter",
     "devDisabled": "Developer mode is disabled.",
-    "failed": "Sign-in failed"
+    "failed": "Sign-in failed",
+    "errors": {
+      "oauth_failed": "Sign-in did not complete. Please try again.",
+      "oauth_cancelled": "Sign-in cancelled.",
+      "account_disabled": "This account is disabled. Contact the administrator.",
+      "no_email": "Your Microsoft account has no email address. Use another account or Google.",
+      "email_unverified": "Microsoft does not confirm the email of this work account. Use a personal Microsoft account (Outlook.com) or Google."
+    }
   },
   "credits": {
     "title": "Buy credits",

@@ -52,7 +52,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    google_sub: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    # Sign-in identities: at least one is set. NULL = not linked to that provider.
+    google_sub: Mapped[Optional[str]] = mapped_column(Text, unique=True, nullable=True)
+    microsoft_sub: Mapped[Optional[str]] = mapped_column(Text, unique=True, nullable=True)
     email: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     display_name: Mapped[Optional[str]] = mapped_column(Text)
     avatar_url: Mapped[Optional[str]] = mapped_column(Text)
@@ -151,6 +153,13 @@ async def init_db():
         ))
         await conn.execute(text(
             "CREATE INDEX IF NOT EXISTS ix_run_costs_user_id ON run_costs (user_id)"
+        ))
+        # v45 Microsoft sign-in. Same change as migration 0002; repeated here
+        # (idempotent) so the app never starts on a users table without it.
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS microsoft_sub TEXT"))
+        await conn.execute(text("ALTER TABLE users ALTER COLUMN google_sub DROP NOT NULL"))
+        await conn.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_users_microsoft_sub ON users (microsoft_sub)"
         ))
 
 

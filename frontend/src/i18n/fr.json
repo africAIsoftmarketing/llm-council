@@ -178,12 +178,20 @@
   },
   "login": {
     "google": "Se connecter avec Google",
+    "microsoft": "Se connecter avec Microsoft",
     "devToggle": "Accès développeur (aperçu)",
     "devPlaceholder": "votre@email.com",
     "connecting": "Connexion…",
     "enter": "Entrer",
     "devDisabled": "Le mode développeur est désactivé.",
-    "failed": "Échec de la connexion"
+    "failed": "Échec de la connexion",
+    "errors": {
+      "oauth_failed": "La connexion n'a pas abouti. Réessayez.",
+      "oauth_cancelled": "Connexion annulée.",
+      "account_disabled": "Ce compte est désactivé. Contactez l'administrateur.",
+      "no_email": "Votre compte Microsoft ne fournit pas d'adresse courriel. Utilisez un autre compte ou Google.",
+      "email_unverified": "Microsoft ne confirme pas l'adresse de ce compte professionnel. Utilisez un compte Microsoft personnel (Outlook.com) ou Google."
+    }
   },
   "credits": {
     "title": "Acheter des crédits",

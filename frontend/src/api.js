@@ -563,6 +563,8 @@ export const authApi = {
   me: () => jreq('/api/auth/me'),
   devLogin: (email, name) => jreq('/api/auth/dev-login', { method: 'POST', body: JSON.stringify({ email, name }) }),
   loginUrl: () => `${API_ROOT}/api/auth/login`,
+  microsoftLoginUrl: () => `${API_ROOT}/api/auth/login/microsoft`,
+  providers: () => jreq('/api/auth/providers'),
   logout: () => jreq('/api/auth/logout', { method: 'POST' }),
 };
 

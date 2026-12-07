@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '../api';
 import { useAuth } from '../auth/AuthContext';
@@ -16,6 +16,28 @@ export default function Login() {
   const [devOpen, setDevOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [providers, setProviders] = useState({ google: true, microsoft: false });
+  const [searchParams] = useSearchParams();
+  const oauthError = searchParams.get('error');
+
+  // Show the Microsoft button only when the server has it configured.
+  useEffect(() => {
+    let alive = true;
+    authApi.providers()
+      .then((p) => { if (alive && p) setProviders((cur) => ({ ...cur, microsoft: !!p.microsoft })); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const handleMicrosoft = () => {
+    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    window.location.href = authApi.microsoftLoginUrl();
+  };
+
+  const oauthErrorKey = oauthError ? `login.errors.${oauthError}` : '';
+  const oauthErrorText = oauthErrorKey
+    ? (t(oauthErrorKey) === oauthErrorKey ? t('login.errors.oauth_failed') : t(oauthErrorKey))
+    : '';
 
   const handleGoogle = () => {
     // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
@@ -58,6 +80,22 @@ export default function Login() {
           </svg>
           {t('login.google')}
         </button>
+
+        {providers.microsoft && (
+          <button className="google-btn microsoft-btn" onClick={handleMicrosoft} data-testid="microsoft-login-button">
+            <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+              <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+              <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+              <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+              <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+            </svg>
+            {t('login.microsoft')}
+          </button>
+        )}
+
+        {oauthErrorText && (
+          <div className="login-error" role="alert" data-testid="login-oauth-error">{oauthErrorText}</div>
+        )}
 
         <button className="dev-toggle" onClick={() => setDevOpen((v) => !v)} data-testid="dev-toggle">
           {t('login.devToggle')}
