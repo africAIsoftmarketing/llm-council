@@ -575,6 +575,9 @@ export const paymentsApi = {
   createOrder: (packId) => jreq('/api/payments/orders', { method: 'POST', body: JSON.stringify({ pack_id: packId }) }),
   captureOrder: (orderId) => jreq(`/api/payments/orders/${orderId}/capture`, { method: 'POST' }),
   claimFreePack: (packId) => jreq('/api/payments/free-claim', { method: 'POST', body: JSON.stringify({ pack_id: packId }) }),
+  // v46 Chariow (Mobile Money / carte), in addition to PayPal.
+  chariowCheckout: (body) => jreq('/api/payments/chariow/checkout', { method: 'POST', body: JSON.stringify(body) }),
+  chariowStatus: (ref) => jreq(`/api/payments/chariow/checkouts/${encodeURIComponent(ref)}`),
 };
 
 // PromptParfait / PromptPerfect — prompt engineering before the council.
@@ -597,4 +600,6 @@ export const adminApi = {
   stats: () => jreq('/api/admin/stats'),
   openrouterKeyStatus: (refresh = false) => jreq(`/api/admin/openrouter/key-status?refresh=${refresh ? 'true' : 'false'}`),
   openrouterCostSummary: () => jreq('/api/admin/openrouter/cost-summary'),
+  chariowCheckouts: () => jreq('/api/payments/chariow/admin/checkouts'),
+  chariowReconcile: (ref) => jreq(`/api/payments/chariow/admin/checkouts/${encodeURIComponent(ref)}/reconcile`, { method: 'POST' }),
 };

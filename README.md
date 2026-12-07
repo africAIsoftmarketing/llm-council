@@ -135,3 +135,23 @@ du Procfile sur Heroku). Tables : users, credit_transactions, app_settings, conv
 Chaque requête au council débite des crédits (barème configurable dans Admin → Tarification).
 Achat de packs via PayPal (transaction unique). Débit atomique + remboursement automatique
 si le pipeline échoue.
+
+---
+
+## v46 — Paiement Chariow (en plus de PayPal)
+
+Chariow (Mobile Money, carte) s'ajoute à PayPal pour les mêmes packs de crédits. PayPal,
+le pack gratuit et la consommation de crédits sont inchangés. Guide complet de mise en
+service : `docs/CHARIOW.md`.
+
+- Chaque pack est relié à un produit « Licence » publié dans la boutique Chariow
+  (Admin → Tarification → Paiement Chariow). Valeurs par défaut :
+  Découverte `prd_xy92zzl6` 2 500 XOF, Standard `prd_xcw3il04` 7 500 XOF, Pro `prd_qmkm3bwl` 20 000 XOF.
+- Variables d'env : `CHARIOW_API_KEY` (scopes `checkout.write` + `sales.read`),
+  `CHARIOW_PULSE_SECRET` (`whsec_…`), `APP_BASE_URL` (ex. `https://aidelphicouncil.app`),
+  optionnel `CHARIOW_API_BASE`.
+- Pulse (webhook) Chariow → `POST /api/payments/chariow/pulse`, évènements
+  `successful.sale`, `failed.sale`, `abandoned.sale`. Signature HMAC-SHA256 vérifiée.
+- Migration : `0003_chariow` (table `chariow_checkouts`, colonne
+  `credit_transactions.chariow_sale_id`), aussi appliquée au démarrage par `init_db()`.
+- Tests : `backend/tests/test_chariow.py` avec le faux serveur `backend/tests/chariow_mock.py`.

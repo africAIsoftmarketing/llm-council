@@ -245,6 +245,123 @@ function PricingTab({ showToast }) {
         </label>
       </div>
       <button className="save-btn" onClick={saveFree} data-testid="save-free-pack-button">Enregistrer le pack gratuit</button>
+
+      <ChariowAdminSection packs={packs} showToast={showToast} />
+    </div>
+  );
+}
+
+/* ===================== Chariow (v46) ===================== */
+const CHARIOW_STATUS_LABELS = {
+  initiated: 'Démarré', awaiting_payment: 'En attente', credited: 'Crédité', failed: 'Échoué',
+  abandoned: 'Abandonné', amount_mismatch: 'Montant incorrect', error: 'Erreur',
+};
+
+function ChariowAdminSection({ packs, showToast }) {
+  const [cfg, setCfg] = useState({ enabled: false, currency: 'XOF', default_country_code: 'BF', products: {} });
+  const [checkouts, setCheckouts] = useState([]);
+  const [env, setEnv] = useState(null);
+
+  const load = useCallback(async () => {
+    const s = await adminApi.getSettings();
+    setCfg({ enabled: false, currency: 'XOF', default_country_code: 'BF', products: {}, ...(s.chariow || {}) });
+    try {
+      const res = await adminApi.chariowCheckouts();
+      setCheckouts(res.checkouts || []);
+      setEnv(res.env || null);
+    } catch { /* listing is optional */ }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const setProduct = (packId, field, value) => {
+    setCfg((prev) => ({
+      ...prev,
+      products: { ...prev.products, [packId]: { ...(prev.products[packId] || {}), [field]: value } },
+    }));
+  };
+
+  const save = async () => {
+    try {
+      const products = {};
+      Object.entries(cfg.products || {}).forEach(([id, p]) => {
+        products[id] = { product_id: (p.product_id || '').trim(), price: Number(p.price) || 0 };
+      });
+      const saved = await adminApi.updateSetting('chariow', { ...cfg, products });
+      if (saved && saved.value) setCfg(saved.value);
+      showToast('Configuration Chariow enregistrée', 'success');
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+
+  const reconcile = async (ref) => {
+    try {
+      const res = await adminApi.chariowReconcile(ref);
+      showToast(`Vérification : ${CHARIOW_STATUS_LABELS[res.status] || res.status}`, res.status === 'credited' ? 'success' : 'info');
+      await load();
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+
+  return (
+    <div data-testid="admin-chariow-section">
+      <h3 style={{ marginTop: 32 }}>Paiement Chariow (Mobile Money / carte)</h3>
+      <p className="free-pack-help">
+        S'ajoute à PayPal. Chaque pack est relié à un produit « Licence » publié dans la boutique Chariow ;
+        le prix doit être identique à celui de Chariow, sinon l'achat n'est pas crédité.
+        Clés : variables d'environnement <code>CHARIOW_API_KEY</code> et <code>CHARIOW_PULSE_SECRET</code>.
+      </p>
+      {env && (
+        <p className="free-pack-help" data-testid="chariow-env">
+          Clé API : {env.api_key ? '✅ définie' : '❌ manquante'} · Secret Pulse : {env.pulse_secret ? '✅ défini' : '❌ manquant'}
+          {' '}· APP_BASE_URL : {env.app_base_url || '(URL de la requête)'}
+        </p>
+      )}
+      <div className="cost-row free-pack-row">
+        <label className="free-pack-toggle">
+          <input type="checkbox" checked={!!cfg.enabled} onChange={(e) => setCfg({ ...cfg, enabled: e.target.checked })}
+            data-testid="chariow-enabled" />
+          Activer Chariow
+        </label>
+        <label>Devise <input value={cfg.currency} maxLength={3} onChange={(e) => setCfg({ ...cfg, currency: e.target.value.toUpperCase() })} data-testid="chariow-currency" /></label>
+        <label>Pays par défaut <input value={cfg.default_country_code} maxLength={2} onChange={(e) => setCfg({ ...cfg, default_country_code: e.target.value.toUpperCase() })} data-testid="chariow-country-default" /></label>
+      </div>
+      <table className="admin-table">
+        <thead><tr><th>Pack</th><th>ID produit Chariow</th><th>Prix ({cfg.currency})</th></tr></thead>
+        <tbody>
+          {packs.map((p) => (
+            <tr key={p.id}>
+              <td>{p.name} <span className="mono">({p.id})</span></td>
+              <td><input className="mono" placeholder="prd_… (vide = PayPal seulement)" value={cfg.products?.[p.id]?.product_id || ''}
+                onChange={(e) => setProduct(p.id, 'product_id', e.target.value)} data-testid={`chariow-product-${p.id}`} /></td>
+              <td><input type="number" min="0" value={cfg.products?.[p.id]?.price ?? ''}
+                onChange={(e) => setProduct(p.id, 'price', e.target.value)} data-testid={`chariow-price-${p.id}`} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button className="save-btn" onClick={save} data-testid="save-chariow-button">Enregistrer Chariow</button>
+
+      <h3 style={{ marginTop: 32 }}>Paiements Chariow récents</h3>
+      {checkouts.length === 0 ? <p className="free-pack-help">Aucun paiement Chariow pour le moment.</p> : (
+        <div style={{ overflowX: 'auto' }}>
+        <table className="admin-table" data-testid="chariow-checkouts" style={{ fontSize: 13 }}>
+          <thead><tr><th>Date</th><th>Utilisateur</th><th>Pack</th><th>Vente</th><th>Statut</th><th>Détail</th><th></th></tr></thead>
+          <tbody>
+            {checkouts.map((c) => (
+              <tr key={c.ref}>
+                <td style={{ whiteSpace: 'nowrap' }}>{new Date(c.created_at).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                <td>{c.email}</td>
+                <td>{c.pack_id} · {c.expected_amount} {c.currency}{c.source === 'store' ? ' · boutique' : ''}</td>
+                <td className="mono">{c.sale_id || '—'}</td>
+                <td>{CHARIOW_STATUS_LABELS[c.status] || c.status}</td>
+                <td title={c.detail || ''} style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.detail || ''}</td>
+                <td>{c.sale_id && c.status !== 'credited' && (
+                  <button className="save-btn" onClick={() => reconcile(c.ref)} data-testid={`chariow-reconcile-${c.ref}`}>Vérifier</button>
+                )}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      )}
     </div>
   );
 }

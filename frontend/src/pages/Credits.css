@@ -48,3 +48,20 @@
 .pack-free-btn:hover:not(:disabled) { background: #155e75; }
 .pack-free-btn:disabled { opacity: 0.6; cursor: default; }
 .tx-free_pack { background: #cffafe; color: #0e7490; }
+
+/* v46 Chariow (Mobile Money / carte) next to PayPal */
+.pack-price-alt { font-size: 15px; font-weight: 600; color: #b45309; margin: -12px 0 18px; }
+.pack-or { text-align: center; font-size: 12px; color: #94a3b8; margin: 8px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+.pack-chariow-btn {
+  width: 100%; min-height: 45px; border: none; border-radius: 999px; cursor: pointer;
+  background: #f59e0b; color: #111827; font-size: 15px; font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+.pack-chariow-btn:hover:not(:disabled) { background: #d97706; }
+.pack-chariow-btn:disabled { opacity: 0.6; cursor: default; }
+.pack-chariow-hint { font-size: 12px; color: #64748b; text-align: center; margin-top: 6px; }
+.chariow-pending {
+  background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px;
+  padding: 14px 18px; margin-bottom: 24px; font-size: 14px;
+}
+.tx-provider { font-size: 11px; color: #94a3b8; margin-left: 6px; }

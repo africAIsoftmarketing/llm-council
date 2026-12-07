@@ -64,6 +64,7 @@ try:
     from . import settings_store
     from .auth import router as auth_router, get_current_user, get_current_admin
     from .payments import router as payments_router
+    from .chariow import router as chariow_router
     from .admin import router as admin_router
     from .admin import _openrouter_model_ids
     from .promptperfect import router as prompt_perfect_router
@@ -73,6 +74,7 @@ except ImportError:
     import settings_store
     from auth import router as auth_router, get_current_user, get_current_admin
     from payments import router as payments_router
+    from chariow import router as chariow_router
     from admin import router as admin_router
     from admin import _openrouter_model_ids
     from promptperfect import router as prompt_perfect_router
@@ -308,6 +310,7 @@ async def startup_event():
 # Register monetization routers
 app.include_router(auth_router)
 app.include_router(payments_router)
+app.include_router(chariow_router)  # v46 Chariow checkout + Pulse webhook
 app.include_router(admin_router)
 app.include_router(prompt_perfect_router)  # PromptParfait (prompt engineering before the council)
 

@@ -13,10 +13,12 @@ try:
     from .db import SessionLocal, User, CreditTransaction, credit_user
     from .auth import get_current_user
     from . import settings_store
+    from . import chariow
 except ImportError:
     from db import SessionLocal, User, CreditTransaction, credit_user
     from auth import get_current_user
     import settings_store
+    import chariow
 
 router = APIRouter(prefix="/api/payments", tags=["payments"])
 
@@ -56,7 +58,9 @@ async def _find_pack(pack_id: str) -> Optional[Dict[str, Any]]:
 
 @router.get("/config")
 async def payments_config():
-    return {"client_id": PAYPAL_CLIENT_ID, "currency": CURRENCY, "mode": PAYPAL_MODE}
+    # v46: `chariow` added (additive); PayPal keys unchanged.
+    return {"client_id": PAYPAL_CLIENT_ID, "currency": CURRENCY, "mode": PAYPAL_MODE,
+            "chariow": await chariow.public_config()}
 
 
 # ===================== Free discovery pack =====================
@@ -90,9 +94,15 @@ async def _free_status(user_id) -> Dict[str, Any]:
 async def list_packs(user: User = Depends(get_current_user)):
     packs = await settings_store.get_setting("credit_packs", [])
     free = await _free_status(user.id)
+    ch_cfg = await chariow.get_chariow_config()
     out = []
     for p in packs:
         item = dict(p)
+        ch = chariow.pack_price(ch_cfg, p.get("id"))
+        if ch:
+            # v46: price of the same pack paid through Chariow (e.g. XOF).
+            item["chariow_price"] = ch["price"]
+            item["chariow_currency"] = ch_cfg["currency"]
         if free["available"] and p.get("id") == free["pack_id"]:
             # Credits granted by the next free claim (capped by what is left).
             item["free"] = True

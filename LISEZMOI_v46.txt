@@ -1,0 +1,22 @@
+LLM Council / AI Delphi Council — fichiers ajoutés ou modifiés de la v45 à la v46 (paiement Chariow)
+
+Installation : copier le contenu de ce dossier par-dessus la v45, en écrasant les fichiers existants.
+Aucun fichier de la v45 n'est à supprimer.
+
+NOUVEAUX
+  backend/chariow.py                              paiement Chariow + Pulse (webhook) + admin
+  migrations/versions/0003_chariow.py             table chariow_checkouts, colonne chariow_sale_id
+  frontend/src/components/ChariowCheckoutModal.jsx/.css, chariowUtils.js
+  backend/tests/test_chariow.py, backend/tests/chariow_mock.py
+  docs/CHARIOW.md                                 guide de mise en service
+
+MODIFIÉS (ajouts uniquement, PayPal inchangé)
+  backend/db.py, backend/payments.py, backend/settings_store.py, backend/admin.py, backend/main.py
+  frontend/src/api.js, frontend/src/pages/Credits.jsx/.css, frontend/src/pages/Admin.jsx,
+  frontend/src/i18n/fr.json, frontend/src/i18n/en.json, README.md, app.json
+
+frontend/dist : nouvel index.html et nouveaux fichiers assets (build v46). Les anciens fichiers
+assets de la v45 peuvent rester, ils ne sont plus référencés. Si Heroku reconstruit le frontend
+(npm run build), le dossier dist n'est pas nécessaire.
+
+Variables Heroku : CHARIOW_API_KEY, CHARIOW_PULSE_SECRET, APP_BASE_URL (voir docs/CHARIOW.md).

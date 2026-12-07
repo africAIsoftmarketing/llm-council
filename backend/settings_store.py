@@ -37,6 +37,20 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     # take the chosen pack for free (no PayPal) until they have received
     # `max_credits` free credits in total; PayPal is then required again.
     "free_discovery": {"enabled": False, "pack_id": "decouverte", "max_credits": 40},
+    # v46 Chariow (Administration → Tarification). Second payment provider next
+    # to PayPal: each credit pack maps to a published Chariow licence product.
+    # Prices are in `currency` (XOF = F CFA) and must equal the Chariow price.
+    # The API key and the Pulse signing secret are env vars, never settings.
+    "chariow": {
+        "enabled": True,
+        "currency": "XOF",
+        "default_country_code": "BF",
+        "products": {
+            "decouverte": {"product_id": "prd_xy92zzl6", "price": 2500},
+            "standard": {"product_id": "prd_xcw3il04", "price": 7500},
+            "pro": {"product_id": "prd_qmkm3bwl", "price": 20000},
+        },
+    },
     # PromptParfait / PromptPerfect (Administration → PromptParfait). Rewrites the
     # user's request for the council with a free OpenRouter model. Themes: None
     # means the catalogue in promptperfect_themes.py.
@@ -64,6 +78,38 @@ def normalize_free_discovery(raw: Any) -> Dict[str, Any]:
         "enabled": bool(raw.get("enabled", False)),
         "pack_id": str(raw.get("pack_id") or "decouverte"),
         "max_credits": max_credits,
+    }
+
+
+def normalize_chariow(raw: Any) -> Dict[str, Any]:
+    """Coerce the `chariow` setting into {enabled, currency, default_country_code, products}.
+
+    products = {pack_id: {product_id, price}}; entries without a product id or
+    with a non-positive price are dropped (that pack is then PayPal-only).
+    """
+    raw = raw if isinstance(raw, dict) else {}
+    products: Dict[str, Dict[str, Any]] = {}
+    for pack_id, item in (raw.get("products") or {}).items():
+        if not isinstance(item, dict):
+            continue
+        product_id = str(item.get("product_id") or "").strip()
+        try:
+            price = float(item.get("price", 0) or 0)
+        except (TypeError, ValueError):
+            price = 0.0
+        if not product_id or price <= 0:
+            continue
+        products[str(pack_id)] = {
+            "product_id": product_id,
+            "price": int(price) if float(price).is_integer() else round(price, 2),
+        }
+    currency = str(raw.get("currency") or "XOF").strip().upper()[:3] or "XOF"
+    country = str(raw.get("default_country_code") or "BF").strip().upper()[:2] or "BF"
+    return {
+        "enabled": bool(raw.get("enabled", False)),
+        "currency": currency,
+        "default_country_code": country,
+        "products": products,
     }
 
 

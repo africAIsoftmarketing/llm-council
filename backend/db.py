@@ -87,6 +87,9 @@ class CreditTransaction(Base):
     kind: Mapped[str] = mapped_column(Text, nullable=False)  # purchase|usage|admin_grant|refund
     paypal_order_id: Mapped[Optional[str]] = mapped_column(Text)
     paypal_capture_id: Mapped[Optional[str]] = mapped_column(Text)
+    # v46 Chariow: the Chariow sale id (sal_...). Unique when set (partial
+    # index uq_credit_tx_chariow_sale) so a sale can never be credited twice.
+    chariow_sale_id: Mapped[Optional[str]] = mapped_column(Text)
     conversation_id: Mapped[Optional[str]] = mapped_column(Text)
     reason: Mapped[Optional[str]] = mapped_column(Text)
     balance_after: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -99,10 +102,56 @@ class CreditTransaction(Base):
             "amount": self.amount,
             "kind": self.kind,
             "paypal_order_id": self.paypal_order_id,
+            "chariow_sale_id": self.chariow_sale_id,
+            "provider": "chariow" if self.chariow_sale_id else ("paypal" if self.paypal_order_id else None),
             "conversation_id": self.conversation_id,
             "reason": self.reason,
             "balance_after": self.balance_after,
             "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class ChariowCheckout(Base):
+    """v46 — one row per Chariow checkout started from the app (or per sale
+    received by Pulse for a purchase made directly on the Chariow store).
+
+    `ref` is our own id: it goes into Chariow's custom_metadata and into the
+    redirect URL, so the return page and the Pulse can both find the row.
+    """
+    __tablename__ = "chariow_checkouts"
+
+    ref: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    pack_id: Mapped[str] = mapped_column(Text, nullable=False)
+    product_id: Mapped[str] = mapped_column(Text, nullable=False)
+    sale_id: Mapped[Optional[str]] = mapped_column(Text, unique=True)
+    credits: Mapped[int] = mapped_column(Integer, nullable=False)
+    expected_amount: Mapped[str] = mapped_column(Text, nullable=False)  # numeric text
+    currency: Mapped[str] = mapped_column(Text, nullable=False)
+    # initiated | awaiting_payment | credited | failed | abandoned | amount_mismatch | error
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="initiated")
+    source: Mapped[str] = mapped_column(Text, nullable=False, default="app")  # app | store
+    detail: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    credited_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    def public_dict(self) -> Dict[str, Any]:
+        return {
+            "ref": str(self.ref),
+            "user_id": str(self.user_id),
+            "pack_id": self.pack_id,
+            "product_id": self.product_id,
+            "sale_id": self.sale_id,
+            "credits": self.credits,
+            "expected_amount": self.expected_amount,
+            "currency": self.currency,
+            "status": self.status,
+            "source": self.source,
+            "detail": self.detail,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "credited_at": self.credited_at.isoformat() if self.credited_at else None,
         }
 
 
@@ -161,6 +210,18 @@ async def init_db():
         await conn.execute(text(
             "CREATE UNIQUE INDEX IF NOT EXISTS uq_users_microsoft_sub ON users (microsoft_sub)"
         ))
+        # v46 Chariow. Same change as migration 0003 (idempotent). The
+        # chariow_checkouts table itself comes from create_all above.
+        await conn.execute(text(
+            "ALTER TABLE credit_transactions ADD COLUMN IF NOT EXISTS chariow_sale_id TEXT"
+        ))
+        await conn.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_credit_tx_chariow_sale "
+            "ON credit_transactions (chariow_sale_id) WHERE chariow_sale_id IS NOT NULL"
+        ))
+        await conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_chariow_checkouts_user ON chariow_checkouts (user_id, created_at DESC)"
+        ))
 
 
 async def record_run_cost(
@@ -193,11 +254,19 @@ async def credit_user(
     paypal_capture_id: Optional[str] = None,
     conversation_id: Optional[str] = None,
     reason: Optional[str] = None,
+    chariow_sale_id: Optional[str] = None,
 ) -> Optional[int]:
     """Add credits (positive) and log a transaction in the same SQL transaction.
 
-    Returns the new balance, or None if a duplicate paypal_order_id was detected.
+    Returns the new balance, or None if a duplicate paypal_order_id or
+    chariow_sale_id was detected.
     """
+    if chariow_sale_id:
+        existing = await session.scalar(
+            select(CreditTransaction.id).where(CreditTransaction.chariow_sale_id == chariow_sale_id)
+        )
+        if existing:
+            return None
     if paypal_order_id:
         existing = await session.scalar(
             select(CreditTransaction.id).where(CreditTransaction.paypal_order_id == paypal_order_id)
@@ -213,6 +282,7 @@ async def credit_user(
     session.add(CreditTransaction(
         user_id=user_id, amount=amount, kind=kind,
         paypal_order_id=paypal_order_id, paypal_capture_id=paypal_capture_id,
+        chariow_sale_id=chariow_sale_id,
         conversation_id=conversation_id, reason=reason, balance_after=new_balance,
     ))
     return new_balance

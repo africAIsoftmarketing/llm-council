@@ -223,7 +223,38 @@
     "freeRemaining": "Crédits gratuits restants : {{remaining}} / {{max}}",
     "freeClaimed": "{{granted}} crédits gratuits ajoutés. Solde : {{credits}}",
     "freeQuotaReached": "Plafond de crédits gratuits atteint : ce pack passe désormais par PayPal.",
-    "freeClaimFailed": "Impossible d'obtenir le pack gratuit."
+    "freeClaimFailed": "Impossible d'obtenir le pack gratuit.",
+    "chariow": {
+      "or": "ou",
+      "payButton": "Payer avec Chariow",
+      "methods": "Mobile Money (Orange, Moov, Wave…) ou carte",
+      "modalTitle": "Pack {{pack}} — paiement Chariow",
+      "modalSubtitle": "{{credits}} crédits pour {{price}}. Chariow demande votre nom et un numéro de téléphone.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "country": "Pays",
+      "phone": "Téléphone",
+      "note": "Vous serez redirigé vers la page de paiement sécurisée de Chariow, puis ramené ici. Vos crédits sont ajoutés dès que Chariow confirme le paiement.",
+      "cancel": "Annuler",
+      "continue": "Continuer vers le paiement",
+      "redirecting": "Redirection…",
+      "confirming": "Confirmation de votre paiement Chariow en cours…",
+      "confirmed": "Paiement Chariow confirmé : {{granted}} crédits ajoutés. Solde : {{credits}}",
+      "notPaid": "Le paiement Chariow n'a pas abouti. Aucun montant n'a été crédité.",
+      "needsReview": "Le paiement Chariow doit être vérifié par l'administrateur. Contactez le support si vous avez été débité.",
+      "stillPending": "Paiement en cours de confirmation : vos crédits apparaîtront automatiquement dès réception.",
+      "errors": {
+        "generic": "Le paiement Chariow n'a pas pu démarrer.",
+        "name_required": "Indiquez votre prénom et votre nom.",
+        "phone_invalid": "Numéro de téléphone invalide.",
+        "country_invalid": "Pays invalide.",
+        "pack_not_found": "Ce pack n'est pas disponible avec Chariow.",
+        "chariow_not_configured": "Le paiement Chariow n'est pas disponible pour le moment.",
+        "too_many_pending_checkouts": "Trop de paiements en attente. Réessayez dans une heure.",
+        "chariow_checkout_failed": "Chariow n'a pas pu créer le paiement. Réessayez.",
+        "chariow_unreachable": "Chariow est injoignable. Réessayez dans un instant."
+      }
+    }
   },
   "creditsModal": {
     "title": "Crédits insuffisants",

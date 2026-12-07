@@ -223,7 +223,38 @@
     "freeRemaining": "Free credits left: {{remaining}} / {{max}}",
     "freeClaimed": "{{granted}} free credits added. Balance: {{credits}}",
     "freeQuotaReached": "Free credit limit reached: this pack now goes through PayPal.",
-    "freeClaimFailed": "Could not get the free pack."
+    "freeClaimFailed": "Could not get the free pack.",
+    "chariow": {
+      "or": "or",
+      "payButton": "Pay with Chariow",
+      "methods": "Mobile Money (Orange, Moov, Wave…) or card",
+      "modalTitle": "{{pack}} pack — Chariow payment",
+      "modalSubtitle": "{{credits}} credits for {{price}}. Chariow needs your name and a phone number.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "country": "Country",
+      "phone": "Phone",
+      "note": "You will be sent to Chariow's secure payment page, then brought back here. Your credits are added as soon as Chariow confirms the payment.",
+      "cancel": "Cancel",
+      "continue": "Continue to payment",
+      "redirecting": "Redirecting…",
+      "confirming": "Confirming your Chariow payment…",
+      "confirmed": "Chariow payment confirmed: {{granted}} credits added. Balance: {{credits}}",
+      "notPaid": "The Chariow payment did not go through. Nothing was credited.",
+      "needsReview": "The Chariow payment needs to be checked by the administrator. Contact support if you were charged.",
+      "stillPending": "Payment is being confirmed: your credits will appear automatically once it arrives.",
+      "errors": {
+        "generic": "The Chariow payment could not start.",
+        "name_required": "Enter your first and last name.",
+        "phone_invalid": "Invalid phone number.",
+        "country_invalid": "Invalid country.",
+        "pack_not_found": "This pack is not available with Chariow.",
+        "chariow_not_configured": "Chariow payment is not available right now.",
+        "too_many_pending_checkouts": "Too many pending payments. Try again in an hour.",
+        "chariow_checkout_failed": "Chariow could not create the payment. Try again.",
+        "chariow_unreachable": "Chariow cannot be reached. Try again in a moment."
+      }
+    }
   },
   "creditsModal": {
     "title": "Not enough credits",

@@ -173,6 +173,8 @@ async def update_setting(key: str, body: dict, admin: User = Depends(get_current
     value = body["value"]
     if key == "free_discovery":
         value = settings_store.normalize_free_discovery(value)
+    elif key == "chariow":
+        value = settings_store.normalize_chariow(value)
     elif key == "prompt_perfect":
         try:
             from .promptperfect import normalize_settings as _pp_normalize
