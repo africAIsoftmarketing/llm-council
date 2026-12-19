@@ -151,3 +151,27 @@
   color: #999;
   font-size: 12px;
 }
+
+@media (max-width: 768px) {
+  .stage2 .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -12px 12px;
+    padding: 0 12px;
+  }
+  .stage2 .tabs::-webkit-scrollbar { display: none; }
+  .aggregate-rankings { padding: 12px; }
+  /* Rank + model on the first line, score underneath. */
+  .aggregate-item { flex-wrap: wrap; row-gap: 2px; column-gap: 10px; }
+  .rank-position { min-width: 28px; }
+  .rank-model {
+    flex: 1 1 calc(100% - 40px);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rank-score { margin-left: 38px; font-size: 12px; }
+  .rank-count { font-size: 12px; }
+}

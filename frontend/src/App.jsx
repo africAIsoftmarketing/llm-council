@@ -33,6 +33,9 @@ function App() {
   const [documents, setDocuments] = useState([]);
   const [toast, setToast] = useState(null);
   const [showAdvancedPanel, setShowAdvancedPanel] = useState(false);
+  // Mobile: the conversation list becomes an off-canvas drawer.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = () => setSidebarOpen(false);
   const [councilProgress, setCouncilProgress] = useState(null);
   const [advancedSettings, setAdvancedSettings] = useState(() => getAdvancedSettings());
   // Restore the last council selection instantly from localStorage (persists across
@@ -400,19 +403,24 @@ function App() {
 
   return (
     <div className="app-shell">
-      <AppHeader />
+      <AppHeader onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} />
       <div className="app">
+      {sidebarOpen && (
+        <div className="sidebar-backdrop" onClick={closeSidebar} data-testid="sidebar-backdrop" />
+      )}
       <Sidebar
+        open={sidebarOpen}
+        onClose={closeSidebar}
         conversations={conversations}
         currentConversationId={currentConversationId}
-        onSelectConversation={handleSelectConversation}
-        onNewConversation={handleNewConversation}
+        onSelectConversation={(id) => { closeSidebar(); handleSelectConversation(id); }}
+        onNewConversation={() => { closeSidebar(); handleNewConversation(); }}
         onDeleteConversation={handleDeleteConversation}
         currentView={currentView}
-        onViewChange={setCurrentView}
+        onViewChange={(v) => { closeSidebar(); setCurrentView(v); }}
         isConfigured={isConfigured}
         isAdmin={isAdmin}
-        onOpenAdvanced={() => setShowAdvancedPanel(true)}
+        onOpenAdvanced={() => { closeSidebar(); setShowAdvancedPanel(true); }}
         advancedMode={advancedSettings.mode}
       />
       

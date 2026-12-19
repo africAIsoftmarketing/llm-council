@@ -17,7 +17,10 @@
     "creditsLabel": "credits",
     "balanceTitle": "Credit balance",
     "logoutTitle": "Sign out",
-    "logoAlt": "AI Delphi Council"
+    "logoAlt": "AI Delphi Council",
+    "openMenu": "Open conversations",
+    "accountMenu": "Account menu",
+    "logout": "Log out"
   },
   "footer": {
     "copy": "© {{year}} AI Delphi Council",
@@ -40,7 +43,8 @@
     "messages_one": "{{count}} message",
     "messages_other": "{{count}} messages",
     "deleteConfirmTitle": "Click again to confirm",
-    "deleteTitle": "Delete conversation"
+    "deleteTitle": "Delete conversation",
+    "close": "Close"
   },
   "chat": {
     "configRequired": "Configuration required",

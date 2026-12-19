@@ -1,0 +1,34 @@
+LLM Council / AI Delphi Council — fichiers modifiés de la v46 à la v47 (refonte de l'affichage mobile)
+
+Installation : copier le contenu de ce dossier par-dessus la v46, en écrasant les fichiers existants.
+Aucun fichier à supprimer. Aucun changement côté backend, aucune nouvelle variable Heroku.
+
+CE QUI CHANGE SUR TÉLÉPHONE (écrans de 768 px et moins ; l'affichage ordinateur est inchangé)
+  - La liste des conversations devient un tiroir latéral, ouvert par le bouton ☰ de l'en-tête.
+    Il se ferme en touchant l'arrière-plan, la croix, ou en choisissant une conversation.
+  - En-tête compact : ☰, logo, solde de crédits (touchable, mène à l'achat) et avatar.
+    L'avatar ouvre un menu : Council, Administration, Acheter des crédits, EN/FR, Se déconnecter.
+  - Le pied de page est retiré de l'écran de discussion ; ses liens (courriel, mentions légales,
+    confidentialité) sont en bas du tiroir.
+  - Zone de saisie : la question occupe toute la largeur, les boutons (document, PromptParfait,
+    Envoyer) sont en dessous. Police de 16 px pour éviter le zoom automatique d'iOS.
+  - Étapes 1 à 3 : marges réduites, onglets des modèles sur une ligne défilante, tableaux
+    défilants, classement agrégé sur deux lignes.
+  - Pages Crédits et Administration : marges adaptées, onglets défilants, tableaux défilants.
+  - Hauteur en 100dvh (barres du navigateur mobile) et prise en compte de l'encoche (safe-area).
+  - Le bouton de suppression d'une conversation reste visible sur écran tactile.
+
+FICHIERS MODIFIÉS
+  frontend/index.html                         viewport-fit=cover
+  frontend/src/App.jsx                        état du tiroir mobile
+  frontend/src/components/AppHeader.jsx/.css  bouton ☰ et menu de compte mobile
+  frontend/src/components/Sidebar.jsx/.css    tiroir, bouton de fermeture, liens légaux
+  frontend/src/App.css, index.css             100dvh, pied de page et toasts sur mobile
+  frontend/src/components/ChatInterface.css   zone de saisie et accueil
+  frontend/src/components/Stage1.css, Stage2.css, Stage3.css
+  frontend/src/pages/Credits.css, Admin.css
+  frontend/src/i18n/fr.json, en.json          5 nouvelles clés (header.openMenu, accountMenu,
+                                              logout ; sidebar.close)
+
+frontend/dist : nouvel index.html et nouveaux fichiers assets (build v47). Les anciens fichiers
+assets peuvent rester. Si Heroku reconstruit le frontend (npm run build), dist n'est pas nécessaire.

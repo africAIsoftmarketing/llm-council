@@ -385,26 +385,41 @@
 /* Responsive */
 @media (max-width: 768px) {
   .messages-container {
-    padding: 16px;
+    padding: 14px 12px 20px;
   }
-  
+
+  .message-group { margin-bottom: 22px; }
+
   .input-area {
-    padding: 12px 16px 16px;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.05);
   }
-  
+
+  /* Textarea on its own full-width row, actions underneath. */
   .input-row {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+    align-items: center;
   }
-  
-  .upload-btn {
-    width: 40px;
-    height: 40px;
+  .message-input {
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 16px; /* ≥ 16 px keeps iOS from zooming on focus */
+    min-height: 76px;
   }
-  
+  .upload-btn,
+  .pp-trigger { width: 44px; height: 44px; }
   .send-button {
-    width: 100%;
-    margin-top: 8px;
+    width: auto;
+    height: 44px;
+    margin-top: 0;
+    grid-column: 3;
+    justify-self: stretch;
   }
+
+  .document-context-bar { padding: 10px 12px; gap: 8px; }
+  .include-docs-toggle { font-size: 13px; }
 }
 
 /* Welcome screen with brand logo + How it works */
@@ -450,6 +465,11 @@
 .pp-trigger:hover:not(:disabled) { background: #0e7490; border-color: #0e7490; color: #fff; }
 .pp-trigger:disabled { opacity: 0.45; cursor: not-allowed; }
 .pp-trigger-icon { font-size: 16px; }
+@media (max-width: 768px) {
+  .welcome-state { padding: 28px 18px 40px; }
+  .welcome-logo { width: 72px; height: 72px; border-radius: 16px; margin-bottom: 14px; }
+  .welcome-state h2 { font-size: 22px; text-align: center; }
+}
 @media (max-width: 760px) {
   .pp-trigger-text { display: none; }
   .pp-trigger { width: 48px; justify-content: center; padding: 0; }

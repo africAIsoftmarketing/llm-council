@@ -63,3 +63,21 @@
   color: #333;
   line-height: 1.6;
 }
+
+@media (max-width: 768px) {
+  .stage { margin: 14px 0; padding: 12px; border-radius: 10px; }
+  .stage-title { font-size: 15px; margin-bottom: 12px; }
+  /* Model tabs: one swipeable row instead of a wrapped pile. */
+  .stage .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -12px 12px;
+    padding: 0 12px;
+  }
+  .stage .tabs::-webkit-scrollbar { display: none; }
+  .stage .tab { flex-shrink: 0; white-space: nowrap; padding: 8px 14px; }
+  .stage .tab-content { padding: 12px; }
+  .stage .tab-content .markdown-content { padding: 4px 0; }
+}

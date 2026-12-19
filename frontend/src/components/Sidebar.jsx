@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CONTACT_EMAIL } from './TermsModal';
 import './Sidebar.css';
 
 export default function Sidebar({
+  open = false,
+  onClose,
   conversations,
   currentConversationId,
   onSelectConversation,
@@ -48,9 +52,18 @@ export default function Sidebar({
   };
 
   return (
-    <div className="sidebar" data-testid="sidebar">
+    <div className={`sidebar ${open ? 'open' : ''}`} data-testid="sidebar">
       <div className="sidebar-header">
-        <h1>{t('brand')}</h1>
+        <div className="sidebar-title-row">
+          <h1>{t('brand')}</h1>
+          <button
+            type="button"
+            className="sidebar-close"
+            onClick={onClose}
+            aria-label={t('sidebar.close')}
+            data-testid="sidebar-close"
+          >×</button>
+        </div>
         <div className="header-status-row">
           <div className="config-status">
             <span className={`status-dot ${isConfigured ? 'configured' : 'not-configured'}`}></span>
@@ -155,6 +168,17 @@ export default function Sidebar({
             </div>
           ))
         )}
+      </div>
+
+      {/* Mobile only: the page footer is hidden on small screens, so its links live here. */}
+      <div className="sidebar-legal" data-testid="sidebar-legal">
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <div className="sidebar-legal-links">
+          <Link to="/legal">{t('footer.legal')}</Link>
+          <span aria-hidden="true">•</span>
+          <Link to="/legal#privacy">{t('footer.privacy')}</Link>
+        </div>
+        <span className="sidebar-legal-copy">{t('footer.copy', { year: new Date().getFullYear() })}</span>
       </div>
     </div>
   );
