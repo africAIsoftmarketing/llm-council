@@ -1,5 +1,9 @@
 AI Delphi Council — v48 : refonte complète de la vue mobile (écrans de 768 px et moins)
 
+Installation : copier le contenu de ce dossier par-dessus la v46 ou la v47, en écrasant
+les fichiers existants. Rien à supprimer. Si Heroku reconstruit le frontend, il
+installera les deux nouvelles polices depuis package.json.
+
 L'affichage sur ordinateur est identique à la v46/v47 (vérifié au pixel près sur
 l'accueil, une conversation et la page Crédits). Aucun changement côté backend,
 aucune nouvelle variable Heroku.
