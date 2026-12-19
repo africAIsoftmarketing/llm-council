@@ -110,6 +110,26 @@ export default function MobileTabBar({ state = {} }) {
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
 
+  // Browser chrome (status bar) follows the mobile theme; desktop keeps the original colour.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta || !window.matchMedia) return undefined;
+    const original = meta.getAttribute('content');
+    const mobile = window.matchMedia('(max-width: 768px)');
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      meta.setAttribute('content', mobile.matches ? (dark.matches ? '#0A1322' : '#F4F7FB') : original);
+    };
+    apply();
+    mobile.addEventListener?.('change', apply);
+    dark.addEventListener?.('change', apply);
+    return () => {
+      mobile.removeEventListener?.('change', apply);
+      dark.removeEventListener?.('change', apply);
+      meta.setAttribute('content', original);
+    };
+  }, []);
+
   if (!user) return null;
 
   const onCouncilPage = location.pathname === '/';

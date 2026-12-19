@@ -20,7 +20,7 @@ const PROVIDER_GLYPH = {
 };
 
 // Six muted seat colours, picked by provider so a provider keeps its colour.
-const SEAT_COLORS = ['#13213A', '#1E9BD7', '#2E7D55', '#B07A1E', '#7A4E8C', '#B5466A'];
+const SEAT_COLORS = ['#3A5078', '#1E9BD7', '#2E7D55', '#B07A1E', '#7A4E8C', '#B5466A'];
 
 function hash(str) {
   let h = 0;

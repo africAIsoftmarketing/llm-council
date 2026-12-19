@@ -470,6 +470,7 @@ function App() {
           councilProgress={councilProgress}
           councilModels={councilModels}
           chairmanModel={chairmanModel}
+          onNewConversation={handleNewConversation}
         />
       )}
 

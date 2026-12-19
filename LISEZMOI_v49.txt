@@ -1,0 +1,44 @@
+AI Delphi Council — v49 : nouvelle vue mobile, thèmes clair et sombre
+
+Installation : copier le contenu de ce dossier par-dessus la v46, la v47 ou la v48, en
+écrasant les fichiers existants. Rien à supprimer. Aucun changement côté backend,
+aucune nouvelle variable Heroku. L'affichage sur ordinateur est identique à la v46
+(vérifié au pixel près sur l'accueil, une conversation et la page Crédits).
+
+THÈMES
+  - Clair et sombre sur mobile, selon le réglage du téléphone (mode sombre du système).
+  - La barre d'état du navigateur prend la couleur du thème.
+  - Paramètres, Administration et Crédits sont lisibles dans les deux thèmes.
+  Note : le réglage « Thème » de l'onglet Avancé des Paramètres existait déjà mais
+  n'est appliqué nulle part ; la v49 ne s'en sert pas.
+
+ACCUEIL (refait)
+  - « Bonjour Cédric », la question « Que voulez-vous soumettre au conseil ? » et le slogan.
+  - Carte du conseil : les modèles prêts et le président.
+  - Barre « Posez votre question… » qui ouvre directement une conversation.
+  - Quatre suggestions à toucher (analyser une action, comparer deux options, tester une
+    stratégie, résumer un document) qui pré-remplissent la question.
+  - « Comment le conseil répond » en trois étapes courtes.
+
+CONVERSATION (refaite)
+  - Question en bulle bleue.
+  - Carte d'état : les sièges du conseil et une frise Réponses → Évaluation → Verdict
+    (points qui s'animent pendant la délibération, coches vertes une fois fait).
+  - Carte « Verdict du conseil » mise en valeur, avec Copier / .txt / .pdf en bas.
+  - Réponses individuelles et évaluation par les pairs repliées ; classement agrégé avec
+    médailles 🥇🥈🥉.
+
+SYSTÈME
+  Une seule police (Instrument Sans, hébergée dans l'app), 4 tailles, 2 graisses,
+  espacements sur une grille de 8 px, une couleur d'accent. La police serif de la v48
+  est retirée (package.json).
+
+FICHIERS
+  Nouveaux : src/components/mobile/MobileWelcome.jsx
+  Modifiés : src/mobile.css, src/components/mobile/MobileDeliberation.jsx,
+             MobileTabBar.jsx, seats.js, src/components/ChatInterface.jsx, src/App.jsx,
+             src/i18n/fr.json, src/i18n/en.json, package.json, package-lock.json
+  Ce dossier contient aussi tous les fichiers de la v48, pour pouvoir l'appliquer
+  directement sur la v46 ou la v47.
+
+frontend/dist : nouveau build ajouté à côté des anciens fichiers.

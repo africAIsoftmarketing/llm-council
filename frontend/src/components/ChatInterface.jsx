@@ -11,6 +11,7 @@ import PromptPerfectModal from './PromptPerfectModal';
 import { promptPerfectApi } from '../api';
 import useIsMobile from '../hooks/useIsMobile';
 import MobileDeliberation from './mobile/MobileDeliberation';
+import MobileWelcome from './mobile/MobileWelcome';
 import productLogo from '../assets/logo-product.jpg';
 import './ChatInterface.css';
 
@@ -27,6 +28,7 @@ export default function ChatInterface({
   councilProgress,
   councilModels,
   chairmanModel,
+  onNewConversation,
 }) {
   const [input, setInput] = useState('');
   const [showDocuments, setShowDocuments] = useState(false);
@@ -39,6 +41,25 @@ export default function ChatInterface({
   const [ppOpen, setPpOpen] = useState(false);
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+
+  // Mobile home: a suggestion (or the "ask" bar) opens a conversation, then
+  // the question field gets the focus once it exists.
+  const focusAfterOpen = useRef(false);
+  const startFromHome = (text) => {
+    if (typeof text === 'string') setInput(text);
+    focusAfterOpen.current = true;
+    onNewConversation?.();
+  };
+  const pickSuggestion = (text) => {
+    setInput(text);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+  useEffect(() => {
+    if (focusAfterOpen.current && conversation && conversation.messages.length === 0) {
+      focusAfterOpen.current = false;
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  }, [conversation]);
 
   // Mobile: the question field grows with its text, up to ~6 lines.
   useEffect(() => {
@@ -177,6 +198,14 @@ export default function ChatInterface({
             </div>
           </div>
         )}
+        {isMobile ? (
+          <MobileWelcome
+            councilModels={councilModels}
+            chairmanModel={chairmanModel}
+            onStart={startFromHome}
+            docsHint={documents?.length > 0 ? t('chat.docsReady', { count: activeDocuments.length }) : null}
+          />
+        ) : (
         <div className="empty-state welcome-state" data-testid="welcome-screen">
           <img src={productLogo} alt={t('header.logoAlt')} className="welcome-logo" />
           <h2>{t('chat.welcomeTitle')}</h2>
@@ -188,6 +217,7 @@ export default function ChatInterface({
           )}
           <HowItWorks />
         </div>
+        )}
       </div>
     );
   }
@@ -242,7 +272,14 @@ export default function ChatInterface({
       <div className="messages-container">
         {/* Live per-stage council progress (driven by SSE events) */}
         {councilProgress && <CouncilProgress progress={councilProgress} />}
-        {conversation.messages.length === 0 ? (
+        {conversation.messages.length === 0 && isMobile ? (
+          <MobileWelcome
+            councilModels={councilModels}
+            chairmanModel={chairmanModel}
+            onPick={pickSuggestion}
+            docsHint={activeDocuments.length > 0 ? t('chat.docsInQuery', { count: activeDocuments.length }) : null}
+          />
+        ) : conversation.messages.length === 0 ? (
           <div className="empty-state welcome-state">
             <img src={productLogo} alt={t('header.logoAlt')} className="welcome-logo" />
             <h2>{t('chat.welcomeTitle')}</h2>

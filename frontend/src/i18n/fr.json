@@ -573,6 +573,58 @@
     "answersHint_one": "{{count}} modèle, réponse brute",
     "answersHint_other": "{{count}} modèles, réponses brutes",
     "reviewTitle": "Évaluation par les pairs",
-    "reviewHint": "Classements anonymes et score agrégé"
+    "reviewHint": "Classements anonymes et score agrégé",
+    "bestRanked": "Mieux classé par les pairs : {{model}}",
+    "timelineAria": "Étapes de la délibération",
+    "steps": {
+      "answers": "Réponses",
+      "review": "Évaluation",
+      "verdict": "Verdict"
+    },
+    "verdictTitle": "Verdict du conseil"
+  },
+  "mhome": {
+    "hello": "Bonjour {{name}}",
+    "helloAnon": "Bonjour",
+    "title": "Que voulez-vous soumettre au conseil ?",
+    "tagline": "Une IA peut se tromper. Un conseil d'IA se corrige.",
+    "councilReady_one": "{{count}} conseiller prêt",
+    "councilReady_other": "{{count}} conseillers prêts",
+    "chairman": "Président : {{model}}",
+    "ask": "Posez votre question…",
+    "tryTitle": "Pour commencer",
+    "howTitle": "Comment le conseil répond",
+    "s": {
+      "stock": {
+        "label": "Analyser une action",
+        "prompt": "Analyse l'action [nom ou symbole] : fondamentaux, risques principaux et zone d'entrée raisonnable."
+      },
+      "compare": {
+        "label": "Comparer deux options",
+        "prompt": "Compare ces deux options et dis-moi laquelle choisir dans mon cas : [option A] ou [option B]."
+      },
+      "strategy": {
+        "label": "Tester une stratégie",
+        "prompt": "Voici ma stratégie : [décrivez-la]. Quels sont ses angles morts et comment l'améliorer ?"
+      },
+      "document": {
+        "label": "Résumer un document",
+        "prompt": "Résume le document joint en 5 points clés et liste les décisions à prendre."
+      }
+    },
+    "steps": {
+      "answers": {
+        "title": "Chaque modèle répond seul",
+        "desc": "Sans voir les autres réponses."
+      },
+      "review": {
+        "title": "Ils se notent à l’aveugle",
+        "desc": "Les réponses sont anonymes et classées."
+      },
+      "verdict": {
+        "title": "Le président tranche",
+        "desc": "Une synthèse avec consensus et réserves."
+      }
+    }
   }
 }

@@ -573,6 +573,58 @@
     "answersHint_one": "{{count}} model, raw answer",
     "answersHint_other": "{{count}} models, raw answers",
     "reviewTitle": "Peer review",
-    "reviewHint": "Anonymous rankings and aggregate score"
+    "reviewHint": "Anonymous rankings and aggregate score",
+    "bestRanked": "Ranked best by peers: {{model}}",
+    "timelineAria": "Deliberation steps",
+    "steps": {
+      "answers": "Answers",
+      "review": "Review",
+      "verdict": "Verdict"
+    },
+    "verdictTitle": "Council verdict"
+  },
+  "mhome": {
+    "hello": "Hello {{name}}",
+    "helloAnon": "Hello",
+    "title": "What would you like the council to decide?",
+    "tagline": "One AI can be wrong. A council of AIs corrects itself.",
+    "councilReady_one": "{{count}} advisor ready",
+    "councilReady_other": "{{count}} advisors ready",
+    "chairman": "Chairman: {{model}}",
+    "ask": "Ask your question…",
+    "tryTitle": "Get started",
+    "howTitle": "How the council answers",
+    "s": {
+      "stock": {
+        "label": "Analyze a stock",
+        "prompt": "Analyze [company or ticker]: fundamentals, main risks and a reasonable entry zone."
+      },
+      "compare": {
+        "label": "Compare two options",
+        "prompt": "Compare these two options and tell me which to choose in my case: [option A] or [option B]."
+      },
+      "strategy": {
+        "label": "Stress-test a strategy",
+        "prompt": "Here is my strategy: [describe it]. What are its blind spots and how can I improve it?"
+      },
+      "document": {
+        "label": "Summarize a document",
+        "prompt": "Summarize the attached document in 5 key points and list the decisions to make."
+      }
+    },
+    "steps": {
+      "answers": {
+        "title": "Each model answers alone",
+        "desc": "Without seeing the other answers."
+      },
+      "review": {
+        "title": "They grade each other blind",
+        "desc": "Answers are anonymized and ranked."
+      },
+      "verdict": {
+        "title": "The chairman decides",
+        "desc": "A synthesis with consensus and caveats."
+      }
+    }
   }
 }
