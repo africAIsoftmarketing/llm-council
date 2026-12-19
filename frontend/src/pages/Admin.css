@@ -80,27 +80,3 @@
   font-size: 12px; line-height: 1.5; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
 }
 .save-btn.pp-admin-reset { background: #64748b; }
-
-@media (max-width: 768px) {
-  .admin-main { padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); }
-  .admin-tabs {
-    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    margin: 0 -12px 20px; padding: 0 12px; gap: 2px;
-  }
-  .admin-tabs::-webkit-scrollbar { display: none; }
-  .admin-tab { padding: 12px 14px; white-space: nowrap; flex-shrink: 0; }
-  .tab-content h2 { font-size: 20px; margin-bottom: 14px; }
-
-  .add-model-row, .search-row { flex-direction: column; }
-  .add-model-row input, .search-row input { max-width: none; font-size: 16px; }
-  .add-model-row button { padding: 12px 20px; }
-
-  .admin-table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
-  .admin-table th, .admin-table td { padding: 10px 12px; }
-
-  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 24px; }
-  .stat-card { padding: 14px; }
-  .stat-value { font-size: 22px; }
-  .cost-row { flex-wrap: wrap; gap: 14px; }
-  .or-header { flex-wrap: wrap; gap: 10px; }
-}

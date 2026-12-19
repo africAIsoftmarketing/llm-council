@@ -1,12 +1,25 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONTACT_EMAIL } from './TermsModal';
+import useIsMobile from '../hooks/useIsMobile';
 import './Sidebar.css';
+
+// Mobile "Historique" groups: today, the last 7 days, older.
+function groupByAge(conversations) {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const weekAgo = startOfToday.getTime() - 6 * 86400000;
+  const groups = { today: [], week: [], older: [] };
+  conversations.forEach((c) => {
+    const ts = c.created_at ? new Date(c.created_at).getTime() : 0;
+    if (ts >= startOfToday.getTime()) groups.today.push(c);
+    else if (ts >= weekAgo) groups.week.push(c);
+    else groups.older.push(c);
+  });
+  return ['today', 'week', 'older'].map((k) => [k, groups[k]]).filter(([, list]) => list.length);
+}
 
 export default function Sidebar({
   open = false,
-  onClose,
   conversations,
   currentConversationId,
   onSelectConversation,
@@ -20,7 +33,24 @@ export default function Sidebar({
   advancedMode,
 }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
-  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const { t, i18n } = useTranslation();
+  const isMobile = useIsMobile();
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter((c) => (c.title || '').toLowerCase().includes(q));
+  }, [conversations, query]);
+
+  const formatWhen = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const sameDay = new Date().toDateString() === d.toDateString();
+    return sameDay
+      ? d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
+  };
 
   const handleDeleteClick = (e, convId) => {
     e.stopPropagation();
@@ -53,17 +83,34 @@ export default function Sidebar({
 
   return (
     <div className={`sidebar ${open ? 'open' : ''}`} data-testid="sidebar">
-      <div className="sidebar-header">
-        <div className="sidebar-title-row">
-          <h1>{t('brand')}</h1>
+      {/* Mobile: large-title "Historique" screen with search. */}
+      <div className="m-history-head">
+        <div className="m-history-titlerow">
+          <h2 className="m-history-title">{t('tabs.history')}</h2>
           <button
             type="button"
-            className="sidebar-close"
-            onClick={onClose}
-            aria-label={t('sidebar.close')}
-            data-testid="sidebar-close"
-          >×</button>
+            className="m-history-new"
+            onClick={onNewConversation}
+            aria-label={t('tabs.new')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
         </div>
+        <label className="m-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('sidebar.search')}
+            aria-label={t('sidebar.search')}
+            data-testid="history-search"
+          />
+        </label>
+      </div>
+
+      <div className="sidebar-header">
+        <h1>{t('brand')}</h1>
         <div className="header-status-row">
           <div className="config-status">
             <span className={`status-dot ${isConfigured ? 'configured' : 'not-configured'}`}></span>
@@ -139,47 +186,55 @@ export default function Sidebar({
         <div className="list-header">{t('sidebar.conversations')}</div>
         {conversations.length === 0 ? (
           <div className="no-conversations">{t('sidebar.noConversations')}</div>
+        ) : isMobile ? (
+          filtered.length === 0 ? (
+            <div className="no-conversations">{t('sidebar.noMatch', { query })}</div>
+          ) : (
+            groupByAge(filtered).map(([key, list]) => (
+              <section className="m-history-group" key={key}>
+                <h3 className="m-history-group-title">{t(`sidebar.group.${key}`)}</h3>
+                <div className="m-history-card">
+                  {list.map(renderItem)}
+                </div>
+              </section>
+            ))
+          )
         ) : (
-          conversations.map((conv) => (
-            <div
-              key={conv.id}
-              className={`conversation-item ${
-                conv.id === currentConversationId && currentView === 'chat' ? 'active' : ''
-              }`}
-              onClick={() => onSelectConversation(conv.id)}
-              data-testid={`conversation-${conv.id}`}
-            >
-              <div className="conversation-content">
-                <div className="conversation-title">
-                  {conv.title || t('sidebar.newConversationTitle')}
-                </div>
-                <div className="conversation-meta">
-                  {t('sidebar.messages', { count: conv.message_count })}
-                </div>
-              </div>
-              <button
-                className={`delete-btn ${deleteConfirm === conv.id ? 'confirm' : ''}`}
-                onClick={(e) => handleDeleteClick(e, conv.id)}
-                title={deleteConfirm === conv.id ? t('sidebar.deleteConfirmTitle') : t('sidebar.deleteTitle')}
-                data-testid={`delete-${conv.id}`}
-              >
-                {deleteConfirm === conv.id ? '✓' : '×'}
-              </button>
-            </div>
-          ))
+          conversations.map(renderItem)
         )}
-      </div>
-
-      {/* Mobile only: the page footer is hidden on small screens, so its links live here. */}
-      <div className="sidebar-legal" data-testid="sidebar-legal">
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-        <div className="sidebar-legal-links">
-          <Link to="/legal">{t('footer.legal')}</Link>
-          <span aria-hidden="true">•</span>
-          <Link to="/legal#privacy">{t('footer.privacy')}</Link>
-        </div>
-        <span className="sidebar-legal-copy">{t('footer.copy', { year: new Date().getFullYear() })}</span>
       </div>
     </div>
   );
+
+  function renderItem(conv) {
+    return (
+      <div
+        key={conv.id}
+        className={`conversation-item ${
+          conv.id === currentConversationId && currentView === 'chat' ? 'active' : ''
+        }`}
+        onClick={() => onSelectConversation(conv.id)}
+        data-testid={`conversation-${conv.id}`}
+      >
+        <div className="conversation-content">
+          <div className="conversation-title">
+            {conv.title || t('sidebar.newConversationTitle')}
+          </div>
+          <div className="conversation-meta">
+            {t('sidebar.messages', { count: conv.message_count })}
+          </div>
+          <div className="m-conversation-when">{formatWhen(conv.created_at)}</div>
+        </div>
+        <button
+          className={`delete-btn ${deleteConfirm === conv.id ? 'confirm' : ''}`}
+          onClick={(e) => handleDeleteClick(e, conv.id)}
+          title={deleteConfirm === conv.id ? t('sidebar.deleteConfirmTitle') : t('sidebar.deleteTitle')}
+          aria-label={deleteConfirm === conv.id ? t('sidebar.deleteConfirmTitle') : t('sidebar.deleteTitle')}
+          data-testid={`delete-${conv.id}`}
+        >
+          {deleteConfirm === conv.id ? '✓' : '×'}
+        </button>
+      </div>
+    );
+  }
 }

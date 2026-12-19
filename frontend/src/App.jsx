@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Sidebar from './components/Sidebar';
 import ChatInterface from './components/ChatInterface';
@@ -11,6 +11,7 @@ import TermsModal, { hasAcceptedTerms } from './components/TermsModal';
 import CostPreviewModal from './components/CostPreviewModal';
 import { useAuth } from './auth/AuthContext';
 import { api } from './api';
+import { MOBILE_NAV_EVENT } from './hooks/useIsMobile';
 import './App.css';
 import './components/AppHeader.css';
 
@@ -33,9 +34,10 @@ function App() {
   const [documents, setDocuments] = useState([]);
   const [toast, setToast] = useState(null);
   const [showAdvancedPanel, setShowAdvancedPanel] = useState(false);
-  // Mobile: the conversation list becomes an off-canvas drawer.
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const closeSidebar = () => setSidebarOpen(false);
+  // Mobile: the conversation list is the full-screen "Historique" tab.
+  const location = useLocation();
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const closeSidebar = () => setHistoryOpen(false);
   const [councilProgress, setCouncilProgress] = useState(null);
   const [advancedSettings, setAdvancedSettings] = useState(() => getAdvancedSettings());
   // Restore the last council selection instantly from localStorage (persists across
@@ -152,6 +154,31 @@ function App() {
     setCouncilProgress(null);
     setCurrentView('chat');
   };
+
+  // Mobile tab bar / account sheet actions (see hooks/useIsMobile.js).
+  const mobileNavRef = useRef(null);
+  useEffect(() => {
+    mobileNavRef.current = (action) => {
+      if (action === 'history') { setHistoryOpen(true); return; }
+      setHistoryOpen(false);
+      if (action === 'council') setCurrentView('chat');
+      else if (action === 'new') handleNewConversation();
+      else if (action === 'settings') setCurrentView('settings');
+      else if (action === 'advanced') setShowAdvancedPanel(true);
+    };
+  });
+  useEffect(() => {
+    const onNav = (e) => mobileNavRef.current?.(e.detail);
+    window.addEventListener(MOBILE_NAV_EVENT, onNav);
+    return () => window.removeEventListener(MOBILE_NAV_EVENT, onNav);
+  }, []);
+  // Arriving from another page (Crédits, Admin…) with a pending tab action.
+  useEffect(() => {
+    const action = location.state?.mobileNav;
+    if (!action) return;
+    navigate('/', { replace: true, state: null });
+    mobileNavRef.current?.(action);
+  }, [location.state, navigate]);
 
   const handleDeleteConversation = async (id) => {
     try {
@@ -403,14 +430,13 @@ function App() {
 
   return (
     <div className="app-shell">
-      <AppHeader onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} />
+      <AppHeader
+        title={currentView === 'settings' ? t('sidebar.settings') : historyOpen ? null : currentConversation?.title}
+        mobileState={{ historyOpen, view: currentView }}
+      />
       <div className="app">
-      {sidebarOpen && (
-        <div className="sidebar-backdrop" onClick={closeSidebar} data-testid="sidebar-backdrop" />
-      )}
       <Sidebar
-        open={sidebarOpen}
-        onClose={closeSidebar}
+        open={historyOpen}
         conversations={conversations}
         currentConversationId={currentConversationId}
         onSelectConversation={(id) => { closeSidebar(); handleSelectConversation(id); }}
@@ -442,6 +468,8 @@ function App() {
           onDocumentDelete={handleDocumentDelete}
           onDocumentToggle={handleDocumentToggle}
           councilProgress={councilProgress}
+          councilModels={councilModels}
+          chairmanModel={chairmanModel}
         />
       )}
 

@@ -18,8 +18,6 @@
     "balanceTitle": "Credit balance",
     "logoutTitle": "Sign out",
     "logoAlt": "AI Delphi Council",
-    "openMenu": "Open conversations",
-    "accountMenu": "Account menu",
     "logout": "Log out"
   },
   "footer": {
@@ -44,7 +42,13 @@
     "messages_other": "{{count}} messages",
     "deleteConfirmTitle": "Click again to confirm",
     "deleteTitle": "Delete conversation",
-    "close": "Close"
+    "search": "Search conversations",
+    "noMatch": "No conversation contains “{{query}}”.",
+    "group": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "older": "Older"
+    }
   },
   "chat": {
     "configRequired": "Configuration required",
@@ -543,5 +547,32 @@
       "pp_upstream_error": "OpenRouter service error. Try again.",
       "generic": "PromptPerfect could not optimise the request. Try again."
     }
+  },
+  "tabs": {
+    "aria": "Main navigation",
+    "council": "Council",
+    "history": "History",
+    "new": "New question",
+    "credits": "Credits",
+    "account": "Account"
+  },
+  "account": {
+    "balance": "credits available",
+    "councilSettings": "Council settings",
+    "advanced": "Advanced settings",
+    "language": "Language",
+    "contact": "Contact us"
+  },
+  "mobile": {
+    "deliberating": "The council is deliberating",
+    "councilAnswered_one": "{{count}} advisor answered",
+    "councilAnswered_other": "{{count}} advisors answered",
+    "chairedBy": "Synthesis written by {{model}}",
+    "verdictPending": "The chairman's synthesis will appear here.",
+    "answersTitle": "Individual answers",
+    "answersHint_one": "{{count}} model, raw answer",
+    "answersHint_other": "{{count}} models, raw answers",
+    "reviewTitle": "Peer review",
+    "reviewHint": "Anonymous rankings and aggregate score"
   }
 }

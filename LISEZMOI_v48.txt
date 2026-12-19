@@ -1,0 +1,50 @@
+AI Delphi Council — v48 : refonte complète de la vue mobile (écrans de 768 px et moins)
+
+L'affichage sur ordinateur est identique à la v46/v47 (vérifié au pixel près sur
+l'accueil, une conversation et la page Crédits). Aucun changement côté backend,
+aucune nouvelle variable Heroku.
+
+NAVIGATION
+  - Barre d'onglets en bas, comme une app native : Conseil, Historique, bouton ＋
+    (nouvelle question), Crédits, Compte. Elle est présente sur toutes les pages connectées.
+  - Barre du haut claire et translucide : logo, titre de la conversation ouverte
+    (ou de la page), solde de crédits.
+  - Historique : écran plein avec grand titre, recherche, conversations groupées
+    (Aujourd'hui, 7 derniers jours, Plus ancien) et date de chaque conversation.
+  - Compte : feuille qui monte du bas (se ferme en la glissant vers le bas) :
+    profil, solde et achat de crédits, Paramètres du conseil, Réglages avancés et
+    Administration (admins), langue EN/FR, mentions légales, confidentialité,
+    contact, déconnexion.
+
+CONVERSATION
+  - La question s'affiche en bulle à droite.
+  - En-tête « conseil » : un disque coloré par modèle (les « sièges »), le siège du
+    président entouré de vert laurier. Pendant la délibération, les sièges s'animent
+    à tour de rôle et un squelette annonce la synthèse.
+  - Le verdict du président vient en premier, en police de lecture (Source Serif 4),
+    avec Copier / Exporter .txt / Exporter .pdf.
+  - Les réponses individuelles et l'évaluation par les pairs sont repliées dessous.
+  - Barre de saisie flottante en forme de pilule : document, champ qui s'agrandit
+    avec le texte, PromptParfait, bouton d'envoi rond.
+  - Accueil : guide « Comment ça marche » en cartes qui défilent.
+
+PAGES
+  - Paramètres, Crédits, Administration et Mentions légales adaptés (onglets en
+    pastilles défilantes, tableaux défilants, marges de téléphone).
+
+POLICES
+  Instrument Sans (interface) et Source Serif 4 (verdict), hébergées dans l'app via
+  @fontsource : aucun appel à Google Fonts. Deux dépendances ajoutées à package.json.
+
+FICHIERS
+  Nouveaux : frontend/src/mobile.css (toute la couche mobile)
+             frontend/src/hooks/useIsMobile.js
+             frontend/src/components/mobile/MobileTabBar.jsx, MobileDeliberation.jsx,
+             CouncilSeats.jsx, seats.js
+  Modifiés : main.jsx, App.jsx, AppHeader.jsx, Sidebar.jsx, ChatInterface.jsx,
+             i18n/fr.json, i18n/en.json, package.json, package-lock.json
+  Les retouches CSS mobiles de la v47 ont été retirées des fichiers de composants
+  (App.css, AppHeader.css, Sidebar.css, ChatInterface.css, Stage1-3.css, Credits.css,
+  Admin.css reviennent à leur état v46) : tout le mobile est désormais dans mobile.css.
+
+frontend/dist : nouveau build ajouté à côté des anciens fichiers.

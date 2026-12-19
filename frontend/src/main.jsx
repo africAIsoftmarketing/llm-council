@@ -10,6 +10,8 @@ import Admin from './pages/Admin.jsx'
 import Legal from './pages/Legal.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
+// Mobile app layer: imported last so it wins over the component styles.
+import './mobile.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

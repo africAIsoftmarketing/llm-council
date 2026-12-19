@@ -18,8 +18,6 @@
     "balanceTitle": "Solde de crédits",
     "logoutTitle": "Se déconnecter",
     "logoAlt": "AI Delphi Council",
-    "openMenu": "Ouvrir les conversations",
-    "accountMenu": "Menu du compte",
     "logout": "Se déconnecter"
   },
   "footer": {
@@ -44,7 +42,13 @@
     "messages_other": "{{count}} messages",
     "deleteConfirmTitle": "Cliquez à nouveau pour confirmer",
     "deleteTitle": "Supprimer la conversation",
-    "close": "Fermer"
+    "search": "Rechercher une conversation",
+    "noMatch": "Aucune conversation ne contient « {{query}} ».",
+    "group": {
+      "today": "Aujourd'hui",
+      "week": "7 derniers jours",
+      "older": "Plus ancien"
+    }
   },
   "chat": {
     "configRequired": "Configuration requise",
@@ -543,5 +547,32 @@
       "pp_upstream_error": "Erreur du service OpenRouter. Réessayez.",
       "generic": "PromptParfait n'a pas pu optimiser la requête. Réessayez."
     }
+  },
+  "tabs": {
+    "aria": "Navigation principale",
+    "council": "Conseil",
+    "history": "Historique",
+    "new": "Nouvelle question",
+    "credits": "Crédits",
+    "account": "Compte"
+  },
+  "account": {
+    "balance": "crédits disponibles",
+    "councilSettings": "Paramètres du conseil",
+    "advanced": "Réglages avancés",
+    "language": "Langue",
+    "contact": "Nous écrire"
+  },
+  "mobile": {
+    "deliberating": "Le conseil délibère",
+    "councilAnswered_one": "{{count}} conseiller a répondu",
+    "councilAnswered_other": "{{count}} conseillers ont répondu",
+    "chairedBy": "Synthèse rédigée par {{model}}",
+    "verdictPending": "La synthèse du président apparaîtra ici.",
+    "answersTitle": "Réponses individuelles",
+    "answersHint_one": "{{count}} modèle, réponse brute",
+    "answersHint_other": "{{count}} modèles, réponses brutes",
+    "reviewTitle": "Évaluation par les pairs",
+    "reviewHint": "Classements anonymes et score agrégé"
   }
 }

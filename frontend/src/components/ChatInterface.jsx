@@ -9,6 +9,8 @@ import CouncilProgress from './CouncilProgress';
 import HowItWorks from './HowItWorks';
 import PromptPerfectModal from './PromptPerfectModal';
 import { promptPerfectApi } from '../api';
+import useIsMobile from '../hooks/useIsMobile';
+import MobileDeliberation from './mobile/MobileDeliberation';
 import productLogo from '../assets/logo-product.jpg';
 import './ChatInterface.css';
 
@@ -23,6 +25,8 @@ export default function ChatInterface({
   onDocumentDelete,
   onDocumentToggle,
   councilProgress,
+  councilModels,
+  chairmanModel,
 }) {
   const [input, setInput] = useState('');
   const [showDocuments, setShowDocuments] = useState(false);
@@ -34,6 +38,15 @@ export default function ChatInterface({
   const [ppEnabled, setPpEnabled] = useState(false);
   const [ppOpen, setPpOpen] = useState(false);
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+
+  // Mobile: the question field grows with its text, up to ~6 lines.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || !isMobile) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+  }, [input, isMobile]);
 
   // PromptParfait: show the button only when the backend has it enabled.
   useEffect(() => {
@@ -258,6 +271,9 @@ export default function ChatInterface({
                   </div>
                 </div>
               ) : (
+                isMobile ? (
+                  <MobileDeliberation msg={msg} councilModels={councilModels} chairmanModel={chairmanModel} />
+                ) : (
                 <div className="assistant-message">
                   <div className="message-label">{t('chat.assistantLabel')}</div>
 
@@ -302,6 +318,7 @@ export default function ChatInterface({
                     />
                   )}
                 </div>
+                )
               )}
             </div>
           ))
@@ -386,8 +403,12 @@ export default function ChatInterface({
                 className="send-button"
                 disabled={!input.trim() || isLoading}
                 data-testid="btn-send"
+                aria-label={t('chat.send')}
               >
-                {t('chat.send')}
+                <span className="send-label">{t('chat.send')}</span>
+                <svg className="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
+                </svg>
               </button>
             </div>
           </form>
