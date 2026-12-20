@@ -1,0 +1,18 @@
+AI Delphi Council — v50 : pied de page et page de connexion sur mobile
+
+Installation : copier le contenu de ce dossier par-dessus la v49, en écrasant les fichiers
+existants. Rien à supprimer, aucun changement côté backend. L'affichage sur ordinateur est
+inchangé (page de connexion vérifiée au pixel près).
+
+CE QUI CHANGE SUR TÉLÉPHONE (page de connexion)
+  - Le pied de page n'est plus une bande blanche avec des liens verts : il se fond dans le
+    fond bleu nuit, centré, avec les liens sur une seule ligne (Nous écrire · Mentions
+    légales · Confidentialité) et « © 2026 AI Delphi Council · par AfricAIsoft » en dessous.
+  - « Nous écrire » remplace la longue adresse courriel (le lien ouvre toujours le courriel).
+  - La carte de connexion prend la largeur de l'écran (marges de 16 px), boutons plus hauts
+    (52 px), police Instrument Sans, encoche et barre du bas respectées.
+
+FICHIERS
+  frontend/src/components/AppFooter.jsx  libellé court « Nous écrire » (mobile seulement)
+  frontend/src/mobile.css                 styles mobiles de la connexion et du pied de page
+  frontend/dist                           nouveau build

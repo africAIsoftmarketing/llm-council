@@ -26,8 +26,10 @@ export default function AppFooter() {
           </a>
         </div>
         <nav className="footer-links">
-          <a href={`mailto:${CONTACT_EMAIL}`} data-testid="footer-contact-email">
-            {CONTACT_EMAIL}
+          <a href={`mailto:${CONTACT_EMAIL}`} data-testid="footer-contact-email" aria-label={CONTACT_EMAIL}>
+            <span className="footer-email-full">{CONTACT_EMAIL}</span>
+            {/* Mobile: a short label keeps the links on one line (see mobile.css). */}
+            <span className="footer-email-short">{t('account.contact')}</span>
           </a>
           <span className="footer-sep">•</span>
           <Link to="/legal" data-testid="footer-legal-link">{t('footer.legal')}</Link>

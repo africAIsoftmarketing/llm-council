@@ -23,6 +23,9 @@
 .m-conversation-when,
 .send-icon { display: none; }
 
+/* Footer: the short contact label only exists on mobile. */
+.footer-email-short { display: none; }
+
 /* The credit badge became a button in v47; keep it looking like a badge. */
 .credits-badge { font: inherit; cursor: pointer; }
 
@@ -996,6 +999,66 @@
   .stat-label { color: var(--m-text-3); }
 
   /* ======================================================================
+     Connexion (public page, always dark) and its footer
+     ====================================================================== */
+  .login-page {
+    height: 100dvh; width: 100%;
+    font-family: var(--m-font);
+    padding-top: var(--m-safe-top);
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  .login-page :is(button, input) { font-family: var(--m-font); }
+  .login-lang { top: calc(16px + var(--m-safe-top)); right: 16px; }
+  .login-page .login-card {
+    width: auto; max-width: none;
+    margin: auto 16px;
+    padding: 32px 24px 24px;
+    border-radius: 24px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  }
+  .login-brand h1 { font-size: 20px; font-weight: 650; }
+  .login-tagline { font-size: 16px; line-height: 1.5; margin: 16px 0 24px; color: rgba(226, 232, 240, 0.72); }
+  .google-btn { min-height: 52px; padding: 0 16px; border-radius: 14px; font-size: 16px; font-weight: 650; }
+  .microsoft-btn { margin-top: 12px; }
+  .dev-toggle { min-height: 44px; border-radius: 12px; margin-top: 16px; }
+  .dev-form input, .dev-form button { min-height: 44px; font-size: 16px; border-radius: 12px; }
+
+  .login-page .app-footer {
+    margin-top: auto;
+    padding: 24px 16px calc(16px + var(--m-safe-bottom));
+    background: transparent;
+    border-top: none;
+  }
+  .login-page .app-footer-inner {
+    flex-direction: column-reverse;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    font-size: 13px;
+    color: rgba(226, 232, 240, 0.52);
+    text-align: center;
+  }
+  .login-page .footer-links { justify-content: center; gap: 4px; flex-wrap: nowrap; }
+  .login-page .footer-links a {
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: 0 8px;
+    color: #8AD7F8; font-weight: 650; text-decoration: none;
+    white-space: nowrap;
+  }
+  .login-page .footer-sep { color: rgba(226, 232, 240, 0.24); font-size: 11px; }
+  .login-page .footer-email-full { display: none; }
+  .login-page .footer-email-short { display: inline; }
+  .login-page .footer-brand { justify-content: center; gap: 8px; }
+  .login-page .footer-copy { font-weight: 500; }
+  .login-page .footer-by { color: rgba(226, 232, 240, 0.52); gap: 8px; }
+  .login-page .footer-by-text { font-size: 13px; color: inherit; }
+  .login-page .footer-africaisoft-logo { height: 20px; border-radius: 6px; opacity: 0.9; }
+
+  /* ======================================================================
      Mentions légales (public page)
      ====================================================================== */
   .legal-page { padding: 0; background: var(--m-bg); font-family: var(--m-font); }
@@ -1013,6 +1076,8 @@
 
 @media (max-width: 360px) {
   .credits-label { display: none; }
+  .login-page .footer-links a { padding: 0 4px; }
+  .login-page .footer-links { gap: 0; }
   .m-suggestion-label { font-size: 13px; }
 }
 
