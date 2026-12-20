@@ -1,0 +1,21 @@
+AI Delphi Council — v51 : la nouvelle version s'affiche dès le déploiement
+
+Installation : copier backend/main.py par-dessus la v50. Rien d'autre ne change
+(frontend identique à la v50, aucune nouvelle variable Heroku).
+
+PROBLÈME CORRIGÉ
+  Le serveur envoyait index.html sans en-tête Cache-Control. Les navigateurs (et des
+  outils comme Mobile Viewer) le gardaient alors en cache plusieurs heures après un
+  déploiement. Cet ancien index.html pointe vers les fichiers JS/CSS de la version
+  précédente, qui restent présents dans frontend/dist : on voyait donc la v49 alors que
+  la v50 était en ligne.
+
+CORRECTIF
+  backend/main.py : index.html est servi avec « Cache-Control: no-cache, must-revalidate ».
+  Le navigateur revérifie la page à chaque visite (réponse 304 rapide si rien n'a changé)
+  et charge toujours les bons fichiers. council.py n'est pas modifié.
+
+APRÈS LE DÉPLOIEMENT
+  Le premier chargement peut encore utiliser l'ancienne copie déjà en cache : faire une
+  fois un rechargement forcé (Ctrl+Maj+R sur ordinateur, ou fermer et rouvrir l'onglet
+  sur téléphone). Ensuite, chaque nouvelle version apparaît immédiatement.

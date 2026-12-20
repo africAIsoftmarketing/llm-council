@@ -1127,6 +1127,12 @@ My question: {request.content}"""
 
 # ===== Static File Serving for Frontend =====
 
+# index.html must never be reused from a browser cache: it names the hashed
+# JS/CSS bundles of the current build. Without this header, browsers cached it
+# heuristically and kept showing the previous version after a deploy.
+# "no-cache" still allows a cheap 304 revalidation through the ETag.
+INDEX_HTML_HEADERS = {"Cache-Control": "no-cache, must-revalidate"}
+
 # Mount static files if frontend exists
 if FRONTEND_PATH and FRONTEND_PATH.exists():
     # Serve static assets (JS, CSS, images) if the assets directory exists
@@ -1142,7 +1148,7 @@ if FRONTEND_PATH and FRONTEND_PATH.exists():
         """Serve the frontend application."""
         index_path = FRONTEND_PATH / "index.html"
         if index_path.exists():
-            return FileResponse(str(index_path), media_type="text/html")
+            return FileResponse(str(index_path), media_type="text/html", headers=INDEX_HTML_HEADERS)
         return HTMLResponse(content="<h1>LLM Council API</h1><p>Frontend not found. API is running at /api/</p>")
     
     # Catch-all for SPA routing - serve index.html for non-API routes
@@ -1161,7 +1167,7 @@ if FRONTEND_PATH and FRONTEND_PATH.exists():
         # Otherwise serve index.html for SPA routing
         index_path = FRONTEND_PATH / "index.html"
         if index_path.exists():
-            return FileResponse(str(index_path), media_type="text/html")
+            return FileResponse(str(index_path), media_type="text/html", headers=INDEX_HTML_HEADERS)
         
         raise HTTPException(status_code=404, detail="Not found")
 
